@@ -509,7 +509,7 @@ $("#lDia").innerHTML=PRATOS.filter(p=>p.s==="dia").map(dishHTML).join("");
 $("#lEsp").innerHTML=PRATOS.filter(p=>p.s==="esp").map(bigHTML).join("");
 $("#lFds").innerHTML=PRATOS.filter(p=>p.s==="fds").map((p,i)=>p.tam?bigHTML(p):dishHTML(p,i)).join("");
 SIMPLES={}; sid=0;
-paper=(gs,K)=>gs.map(([t,its])=>[t,its.filter(x=>!OFF[K+"|"+x[0]])]).filter(g=>g[1].length).map(([t,its])=>`<div class="pg"><h4>${esc(t)}</h4>${its.map(([n,pr,fl])=>{ const id="b"+(sid++); SIMPLES[id]={n,pr,fl};
+paper=(gs,K)=>gs.map(([t,its])=>[t,its.map(x=>x[2]?[x[0],x[1],x[2].filter(f=>!OFF["Sabores|"+x[0]+"|"+f])]:x).filter(x=>!OFF[K+"|"+x[0]]&&(!x[2]||x[2].length))]).filter(g=>g[1].length).map(([t,its])=>`<div class="pg"><h4>${esc(t)}</h4>${its.map(([n,pr,fl])=>{ const id="b"+(sid++); SIMPLES[id]={n,pr,fl};
   return `<button class="row lin${fl?" star":""}" data-simple="${id}" style="transition-delay:${(sid%8)*.05}s"><span>${esc(n)}${fl?`<br><small>${esc(fl.join(" · "))}</small>`:""}</span><span class="dt"></span><b>${brl(pr)}</b><span class="ad">+</span></button>`; }).join("")}</div>`).join("");
 $("#pBeb").innerHTML=paper(BEBIDAS,"Bebidas"); $("#pSob").innerHTML=paper(SOBREMESAS,"Sobremesas");
 
@@ -609,10 +609,11 @@ function drawP(){ const p=CUR.p, uo=usaOp(p), nOpc=uo?2:(p.opc||0), semAc=uo&&!A
   <div class="blk"><h4>Observação do prato</h4><input class="inp" id="dObs" placeholder="Ex.: sem cebola" value="${esc(SEL.obs||"")}"></div>`;
   const pr=p.tams[SEL.t][1]+SEL.x.length*VALOR_ADICIONAL+porTot(); $("#qn").textContent=Q; $("#addP").textContent=brl(pr*Q);
   $("#addT").textContent=!ABERTO?"Indisponível agora":p.off?"Esgotado hoje":p.lock?"Só fim de semana":semAc?"Acompanhamento esgotado hoje":falta?"Escolha pelo menos 1 opcional":"Adicionar"; $("#addB").classList.toggle("dis",!ABERTO||p.lock||semAc||!!falta); }
-function drawS(){ const s=CUR.s; $(".sheet#det .hi").style.display="none";
+const flDe=n=>{ for(const [,its] of [...BEBIDAS,...SOBREMESAS]) for(const x of its) if(x[0]===n) return x[2]; return null; };
+function drawS(){ const s=CUR.s, esgS=!!s.fl&&!s.fl.length; $(".sheet#det .hi").style.display="none";
   $("#dC").innerHTML=`<h2 style="margin-top:22px;padding-right:50px">${esc(s.n)}</h2><button class="xb" data-close aria-label="Fechar" style="top:14px">✕</button>
   ${s.fl?`<div class="blk"><h4>Sabor <span class="req">Escolha 1</span></h4><div class="chips">${s.fl.map(f=>`<button class="ck${SEL.f===f?" on":""}" data-f="${esc(f)}">${esc(f)}</button>`).join("")}</div></div>`:""}`;
-  $("#qn").textContent=Q; $("#addP").textContent=brl(s.pr*Q); $("#addT").textContent=ABERTO?"Adicionar":"Indisponível agora"; $("#addB").classList.toggle("dis",!ABERTO); }
+  $("#qn").textContent=Q; $("#addP").textContent=brl(s.pr*Q); $("#addT").textContent=!ABERTO?"Indisponível agora":esgS?"Esgotado hoje":"Adicionar"; $("#addB").classList.toggle("dis",!ABERTO||esgS); }
 $("#dC").addEventListener("click",e=>{ const t=e.target.closest("[data-t]"),a=e.target.closest("[data-a]"),o=e.target.closest("[data-o]"),f=e.target.closest("[data-f]"),x=e.target.closest("[data-x]"),bn=e.target.closest("[data-pt],[data-pv]");
   if(bn&&bn.dataset.pt){ SEL.pt=bn.dataset.pt; } else if(bn){ const v=+bn.dataset.pv; SEL.por[SEL.pt]=SEL.por[SEL.pt]===v?0:v; }
   if(x){ const v=x.dataset.x,i=SEL.x.indexOf(v); if(i>=0) SEL.x.splice(i,1); else SEL.x.push(v); }
@@ -630,7 +631,7 @@ $("#addB").onclick=()=>{ if(!ABERTO) return; let item;
     if(SEL.o.length) det.push("Opcionais: "+SEL.o.join(", "));
     if(SEL.x.length) det.push(`Adicionais (+${brl(VALOR_ADICIONAL)} cada): `+SEL.x.join(", ")); Object.entries(SEL.por).forEach(([n,v])=>{ if(v) det.push(`Porção de ${n.toLowerCase()}: ${brl(v)}`); }); const ob=($("#dObs")?.value||"").trim(); if(ob) det.push("Obs.: "+ob);
     item={n:p.n,pr:t[1]+SEL.x.length*VALOR_ADICIONAL+porTot(),det}; }
-  else { const s=CUR.s; item={n:s.n,pr:s.pr,det:s.fl?["Sabor: "+SEL.f]:[]}; }
+  else { const s=CUR.s; if(s.fl&&(!s.fl.length||!s.fl.includes(SEL.f))) return; item={n:s.n,pr:s.pr,det:s.fl?["Sabor: "+SEL.f]:[]}; }
   const key=item.n+"|"+item.det.join("|"), ex=CART.find(l=>l.key===key); if(ex) ex.q+=Q; else CART.push({...item,key,q:Q});
   hide(); upd(); const tt=$("#toast"); tt.classList.add("show"); setTimeout(()=>tt.classList.remove("show"),1600); const b=$("#openC"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); };
 
@@ -797,7 +798,7 @@ MEUS=meusLer(); meusSalva(); MEUS.forEach(vigia);
 (()=>{ const ab=lsG("dmae_abrir"); lsS("dmae_abrir",null); if(ab&&MEUS.some(m=>m.id===ab)){ TRKSEL=ab; show("#trk"); } desenhaTrk(); })();
 /* ---- aberto/fechado e itens esgotados (controlados pelo painel) ---- */
 DB.ouvirLoja(o=>{ const f=o.aberto===false; if(f!==FECHADO_P){ const era=FECHADO_P; FECHADO_P=f; setStatus(...ST_PLAN); if(CUR&&$("#det").classList.contains("show")) (CUR.k==="p"?drawP():drawS()); if(era&&!f) aviso("🟢 Abrimos! Já pode enviar o seu pedido"); } });
-DB.ouvirOff(o=>{ OFF=o||{}; try{ if(typeof SEL!=="undefined"&&SEL){ if(SEL.a){ const ac=ACOMP.find(a=>a.id===SEL.a); if(!ac||acOff(ac)) SEL.a=acPrim(); } if(SEL.o) SEL.o=SEL.o.filter(x=>!OFF["Opcionais|"+x]); if(SEL.x) SEL.x=SEL.x.filter(x=>!OFF["Adicionais|"+x]); if(SEL.por) Object.keys(SEL.por).forEach(n=>{ if(OFF["Porcoes|"+n]){ delete SEL.por[n]; if(SEL.pt===n) SEL.pt=null; } }); } if(CUR&&$("#det").classList.contains("show")) (CUR.k==="p"?drawP():drawS()); }catch(e){} const antes=CART.length; CART=CART.filter(l=>!OFF["Pratos|"+l.n]&&!OFF["Bebidas|"+l.n]&&!OFF["Sobremesas|"+l.n]); renderAll(); upd(); if(CART.length!==antes) aviso("Um item do seu pedido acabou hoje"); });
+DB.ouvirOff(o=>{ OFF=o||{}; try{ if(typeof SEL!=="undefined"&&SEL){ if(SEL.a){ const ac=ACOMP.find(a=>a.id===SEL.a); if(!ac||acOff(ac)) SEL.a=acPrim(); } if(SEL.o) SEL.o=SEL.o.filter(x=>!OFF["Opcionais|"+x]); if(SEL.x) SEL.x=SEL.x.filter(x=>!OFF["Adicionais|"+x]); if(SEL.por) Object.keys(SEL.por).forEach(n=>{ if(OFF["Porcoes|"+n]){ delete SEL.por[n]; if(SEL.pt===n) SEL.pt=null; } }); } if(CUR&&CUR.k==="s"&&CUR.s.fl){ const fl=(flDe(CUR.s.n)||CUR.s.fl).filter(f=>!OFF["Sabores|"+CUR.s.n+"|"+f]); CUR.s={...CUR.s,fl}; if(!fl.includes(SEL.f)) SEL.f=fl[0]||""; } if(CUR&&$("#det").classList.contains("show")) (CUR.k==="p"?drawP():drawS()); }catch(e){} const antes=CART.length; CART=CART.filter(l=>!OFF["Pratos|"+l.n]&&!OFF["Bebidas|"+l.n]&&!OFF["Sobremesas|"+l.n]&&!(l.det||[]).some(d=>d.startsWith("Sabor: ")&&OFF["Sabores|"+l.n+"|"+d.slice(7)])); renderAll(); upd(); if(CART.length!==antes) aviso("Um item do seu pedido acabou hoje"); });
 
 function show(s){ $$(".sheet").forEach(x=>x.classList.remove("show")); $(s).classList.add("show"); $("#ov").classList.add("show"); document.body.style.overflow="hidden"; $(s).scrollTop=0; }
 function hide(){ $$(".sheet").forEach(x=>x.classList.remove("show")); $("#sbar").classList.remove("show"); $("#ov").classList.remove("show"); document.body.style.overflow=""; }
