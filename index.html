@@ -243,6 +243,20 @@ select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradi
 .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));z-index:70;transform:translate(-50%,-150%);background:var(--gold2);color:#1a0f0a;font-weight:800;padding:12px 18px;border-radius:999px;transition:transform .4s cubic-bezier(.2,1.3,.4,1);white-space:nowrap}
 .toast.show{transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}.dish .ph img{transform:none;opacity:1}.row.lin{opacity:1;transform:none}#intro{display:none}.ib .nm{clip-path:none}}
+
+/* meus pedidos / edição */
+.mtabs{display:flex;gap:8px;overflow-x:auto;margin:4px 0 10px;padding-bottom:4px}
+.mtab{flex:none;text-align:left;padding:9px 12px;border-radius:12px;background:#1c120d;border:1px solid var(--line);color:var(--cream)}
+.mtab b{display:block;font-size:14px}.mtab small{color:var(--muted);font-size:12px;white-space:nowrap}
+.mtab.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.trkz.ed{background:#2a1a10;color:var(--gold2);border:1.5px solid var(--gold)}
+.edh{display:block;text-align:center;color:var(--muted);font-size:12.5px;margin-top:6px}
+.trkrm{display:block;margin:12px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;font-size:13px}
+.edban{margin:6px 0 12px;padding:12px 14px;border-radius:14px;background:#2a1a10;border:1.5px solid var(--gold)}
+.edban>span{display:block;font-weight:900;color:var(--gold2)}.edban small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.edbt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#trkBtn.fim .dot{background:#8a7a68;animation:none}
+.trkal{margin-top:10px}
 </style>
 </head>
 <body>
@@ -285,6 +299,7 @@ select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradi
 
 <div class="sheet" id="cart" role="dialog" aria-modal="true" aria-label="Seu pedido" style="padding-top:14px"><div class="wrap">
   <h2 style="margin-top:0;display:flex;justify-content:space-between;align-items:center">Seu pedido <button class="xb" style="position:static;width:40px;height:40px" data-close aria-label="Fechar">✕</button></h2>
+  <div id="edBan" class="edban" hidden><span id="edBanT"></span><small>Mude as quantidades abaixo (no − até zerar, o item sai) ou volte ao cardápio para acrescentar itens.</small><div class="edbt"><button type="button" class="ck" id="edMais">+ Acrescentar itens</button><button type="button" class="ck" id="edCanc">Cancelar edição</button></div></div>
   <div id="lines"></div>
   <div class="blk"><h4>Como você quer receber?</h4><div class="chips" id="modo"><button class="ck" data-v="entrega">🛵 Entrega</button><button class="ck" data-v="retirada">🏠 Retirar no local</button></div></div>
   <div class="blk"><h4 id="pfT">Seus dados</h4><div id="pfR"></div>
@@ -310,7 +325,7 @@ select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradi
   <button class="send" id="send">Enviar pedido</button><div id="sErr"></div><button class="zapF" id="zapF" type="button">💬 Enviar pelo WhatsApp</button>
   <p style="text-align:center;margin-top:10px;color:var(--muted);font-size:12.5px">Ao enviar, o pedido entra no sistema da cozinha e abre no WhatsApp do Comercial D'Mãe já organizado: é só tocar em enviar. Depois, acompanhe o preparo por aqui.</p>
 </div></div>
-<div class="cbar" id="cbar"><button id="openC"><span><span class="n" id="cN">0</span>Ver meu pedido</span><span id="cT"></span></button></div>
+<div class="cbar" id="cbar"><button id="openC"><span><span class="n" id="cN">0</span><span id="cL">Ver meu pedido</span></span><span id="cT"></span></button></div>
 <div class="toast" id="toast">✓ Adicionado ao pedido</div>
 <button id="trkBtn" aria-label="Acompanhar pedido"><span class="dot"></span><span id="trkBtnT">Acompanhar pedido</span></button>
 <div class="sheet" id="trk" role="dialog" aria-modal="true" aria-label="Acompanhar pedido" style="padding-top:14px"><div class="wrap">
@@ -435,6 +450,9 @@ let PRATOS=[
  {s:"dia",n:"Isca de Carne com Calabresa",p:22,img:"iscacalab",d:"Isca de carne acebolada com calabresa"},
  {s:"dia",n:"Mixtão: Carne, Calabresa e Frango",p:24,img:"mixtao",d:"Carne, calabresa e frango acebolados"},
  {s:"dia",n:"Rabada",p:25,img:"rabada",d:"Rabada no molho, bem temperada"},
+ {s:"dia",n:"Prato de Frango Assado",p:20,img:"assado",d:"Frango assado na brasa"},
+ {s:"dia",n:"Tambaqui Assado",p:25,img:"banda",d:"Tambaqui assado na brasa"},
+ {s:"dia",n:"Calabresa Assada Inteira",p:25,img:"",d:"Calabresa inteira assada na brasa"},
  {s:"esp",n:"Carne de Sol Super",img:"super",tag:"Serve até 3",d:"Sabor e qualidade em um só prato!",tam:[["Serve 1 pessoa",35],["Serve 2 pessoas",65],["Serve 3 pessoas",95]],
    fixo:"Arroz, Macarrão, Feijão, 100g de carne com queijo coalho, Banana frita, Batata frita",opc:2},
  {s:"esp",n:"Lasanha Completa",img:"lasanha",tag:"Serve até 3",d:"Forma de 500 ml com queijo, presunto, molho branco e molho vermelho de carne.",tam:[["Serve 1 pessoa",27],["Serve 2 pessoas",50],["Serve 3 pessoas",75]],
@@ -445,8 +463,8 @@ let PRATOS=[
 
  {s:"fds",n:"Banda de Tambaqui Assada",img:"banda",tag:"Fim de semana",d:"Banda de tambaqui assada na brasa.",tam:[["Completa (com acompanhamentos)",65],["Simples",60]],
    fixo:"Baião, Farofa, Maionese, Vinagrete, Banana frita, Limão, Pimenta",fixoSo:0},
- {s:"fds",n:"Frango Assado",img:"assado",tag:"Fim de semana",d:"O melhor frango assado da região!",tam:[["Frango completo (com acompanhamentos)",65],["Frango simples",60],["Banda de frango",35]],
-   fixo:"Baião, Macarrão, Maionese, Vinagrete, Farofa, Limão, Pimenta",fixoSo:0}
+ {s:"fds",n:"Frango Assado",img:"assado",tag:"Fim de semana",d:"O melhor frango assado da região!",tam:[["Frango completo",65,"Baião, Macarrão, Salada, Maionese, Farofa, Limão, Pimenta"],["Frango simples",60],["Banda de frango",35]],
+   esc12:"Banda de frango"}
 ];
 let BEBIDAS=[["Refrigerantes 1 L",[["Coca-Cola 1 L",10],["Fanta 1 L",10],["Baré 1 L",8],["Pepsi 1 L",8]]],
   ["Refrigerantes 1,5 L / 2 L",[["Coca-Cola 1,5 L",12],["Fanta 1,5 L",12],["Baré 2 L",12]]],
@@ -468,7 +486,8 @@ function calcFDS(){ fer=CONFIG.feriados.includes(H.iso); const f=String(CONFIG.f
 const fmtTel=n=>{const d=n.slice(2);return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`};
 
 /* ======================= render ======================= */
-const fotoDe=k=>IMG[k]||(/^https:\/\//i.test(String(k||"").trim())?String(k).trim():IMG.guisado);
+const FOTO_PADRAO="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><radialGradient id="g" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#4a2a16"/><stop offset="1" stop-color="#160c07"/></radialGradient></defs><rect width="400" height="300" fill="url(#g)"/><text x="200" y="185" font-size="120" text-anchor="middle">🍽️</text></svg>');
+const fotoDe=k=>IMG[k]||(/^https:\/\//i.test(String(k||"").trim())?String(k).trim():FOTO_PADRAO);
 let SIMPLES={}, sid=0, paper, dishHTML, bigHTML;
 function renderAll(){
   calcFDS();
@@ -526,8 +545,8 @@ async function lerPlanilha(){ if(!SHEET_ID) return;
     if(po&&po.length){ PORCOES=po.filter(r=>r.porcao&&sim(r.disponivel)).map(r=>[r.porcao,/banana/i.test(r.porcao)?"🍌":/batata/i.test(r.porcao)?"🍟":"🍽️"]);
       const vs=String((po.find(r=>r.valores)||{}).valores||"").split(/[;\/]/).map(num).filter(v=>!isNaN(v)&&v>0); if(vs.length) VALORES_PORCAO=vs; }
     if(pr&&pr.length) PRATOS=pr.filter(r=>r.prato).map(r=>{ const sec=nk(r.secao); const s=sec.startsWith("fim")||sec==="fds"?"fds":sec.startsWith("esp")?"esp":"dia";
-      const tam=String(r.tamanhos||"").split(";").map(x=>{ const i=x.lastIndexOf("="); return i<0?null:[x.slice(0,i).trim(),num(x.slice(i+1))]; }).filter(t=>t&&!isNaN(t[1]));
-      const o={s,n:r.prato,img:r.foto,d:r.descricao,tag:r.selo,off:!sim(r.disponivel)};
+      const tam=String(r.tamanhos||"").split(";").map(x=>{ const i=x.indexOf("="); if(i<0) return null; const [v,...ex]=x.slice(i+1).split("|"), t=[x.slice(0,i).trim(),num(v)], e=ex.join("|").trim(); if(e) t.push(e); return t; }).filter(t=>t&&!isNaN(t[1]));
+      const o={s,n:r.prato,img:r.foto,d:r.descricao,tag:r.selo,off:!sim(r.disponivel),esc12:r.escolhe_opcao_1_ou_2||""};
       if(tam.length){ o.tam=tam; o.fixo=r.acompanha; if(sim(r.acompanha_so_na_1a_opcao)&&nk(r.acompanha_so_na_1a_opcao)) o.fixoSo=0; const q=parseInt(r.qtd_opcionais); if(q) o.opc=q; }
       else { o.p=num(r.preco); if(s==="dia"){ if(r.acompanha) o.extra=r.acompanha; } else { if(r.acompanha) o.fixo=r.acompanha; const q=parseInt(r.qtd_opcionais); if(q) o.opc=q; } }
       return o; }).filter(o=>o.tam||!isNaN(o.p));
@@ -566,19 +585,21 @@ if(REDUZ||sessionStorage.getItem("dmae_intro")) { intro.remove(); gone=true; } e
 /* ======================= detalhe ======================= */
 let CUR=null,SEL={},Q=1;
 const acEsg=a=>!!OFF["Acompanhamentos|"+a.nome], acOff=a=>acEsg(a)||(a.fds&&!FDS), acPrim=()=>(ACOMP.find(a=>!acOff(a))||{}).id||null;
+/* prato com tamanhos: mostra Opção 1/2 + opcionais só nos tamanhos da coluna "escolhe opção 1 ou 2" (SIM = todos) */
+const usaOp=p=>{ if(p.tipo==="dia") return true; const v=String(p.esc12||"").trim(), k=nk(v); if(!v||k==="nao"||k==="n") return false; if(["sim","s","x","todas","todos"].includes(k)) return true; const t=p.tams[SEL.t]; return !!t&&lista(v).some(x=>nk(x)===nk(t[0])); };
 const porTot=()=>Object.values(SEL.por||{}).reduce((a,v)=>a+(v||0),0);
 function openP(id){ const p=PRATOS.find(x=>x.id===id); if(!p) return; CUR={k:"p",p}; SEL={t:0,a:null,o:[],x:[],pt:"",por:{}}; SEL.a=acPrim(); Q=1;
   $("#dImg").src=fotoDe(p.img); drawP(); show("#det"); $("#sbar").classList.add("show"); }
 function openS(id){ const s=SIMPLES[id]; CUR={k:"s",s,id}; SEL={f:s.fl?s.fl[0]:""}; Q=1; $("#dImg").src=""; drawS(); show("#det"); $("#sbar").classList.add("show"); }
-function drawP(){ const p=CUR.p, nOpc=p.tipo==="dia"?2:(p.opc||0), semAc=p.tipo==="dia"&&!ACOMP.some(a=>a.id===SEL.a&&!acOff(a)), falta=nOpc&&!SEL.o.length?1:0, comp=!p.fixoSo&&p.fixoSo!==undefined?SEL.t===0:true;
+function drawP(){ const p=CUR.p, uo=usaOp(p), nOpc=uo?2:(p.opc||0), semAc=uo&&!ACOMP.some(a=>a.id===SEL.a&&!acOff(a)), falta=nOpc&&!SEL.o.length?1:0, comp=!p.fixoSo&&p.fixoSo!==undefined?SEL.t===0:true;
   $(".sheet#det .hi").style.display="";
   $("#dC").innerHTML=`<h2>${esc(p.n)}</h2><p class="dsc">${esc(p.d||"")}</p>
   ${p.off?`<div class="notice">Este prato acabou por hoje.</div>`:p.fdsLock?`<div class="notice">Este prato sai somente aos sábados, domingos e feriados.</div>`:""}
   ${p.tams.length>1?`<div class="blk"><h4>Escolha a opção <span class="req">Obrigatório</span></h4><div class="ops">${p.tams.map((t,i)=>`<button class="op${SEL.t===i?" on":""}" data-t="${i}"><span class="l"><span class="rd"></span><b>${esc(t[0])}</b></span><span class="p">${brl(t[1])}</span></button>`).join("")}</div></div>`:""}
-  ${p.tipo==="dia"?`<div class="blk"><h4>Acompanhamento <span class="req">Escolha 1</span></h4><div class="ops">${ACOMP.map(a=>{ const esg=acEsg(a), off=acOff(a);
+  ${uo?`<div class="blk"><h4>Acompanhamento <span class="req">Escolha 1</span></h4><div class="ops">${ACOMP.map(a=>{ const esg=acEsg(a), off=acOff(a);
      return `<button class="op${SEL.a===a.id?" on":""}" data-a="${a.id}" ${off?"disabled":""}><span class="l"><span class="rd"></span><span><b>${a.nome}</b><small>${a.itens}${esg?" · esgotado hoje":off?" · só sáb, dom e feriados":""}</small></span></span></button>`; }).join("")}</div>
      ${p.extra?`<div class="fix" style="margin-top:10px">${lista(p.extra).map(x=>`<div>${esc(x)}</div>`).join("")}</div>`:""}</div>`:""}
-  ${p.fixo&&(p.fixoSo===undefined||SEL.t===0)?`<div class="blk"><h4>Acompanha</h4><div class="fix">${lista(p.fixo).map(x=>`<div>${esc(x)}</div>`).join("")}</div></div>`:""}
+  ${p.tams[SEL.t][2]||p.fixo&&(p.fixoSo===undefined||SEL.t===0)?`<div class="blk"><h4>Acompanha</h4><div class="fix">${lista(p.tams[SEL.t][2]||p.fixo).map(x=>`<div>${esc(x)}</div>`).join("")}</div></div>`:""}
   ${nOpc?`<div class="blk"><h4>Opcionais — escolha 1 ou ${nOpc} <span class="${falta?"req":"ok"}">${SEL.o.length}/${nOpc}${falta?"":" ✓"}</span></h4><div class="chips">${OPCIONAIS.filter(o=>!OFF["Opcionais|"+o]).map(o=>{ const on=SEL.o.includes(o);
      return `<button class="ck${on?" on":""}" data-o="${esc(o)}" ${!on&&SEL.o.length>=nOpc?"disabled":""}>${esc(o)}</button>`; }).join("")}</div></div>`:""}
   ${nOpc?`<div class="blk">
@@ -595,17 +616,17 @@ function drawS(){ const s=CUR.s; $(".sheet#det .hi").style.display="none";
 $("#dC").addEventListener("click",e=>{ const t=e.target.closest("[data-t]"),a=e.target.closest("[data-a]"),o=e.target.closest("[data-o]"),f=e.target.closest("[data-f]"),x=e.target.closest("[data-x]"),bn=e.target.closest("[data-pt],[data-pv]");
   if(bn&&bn.dataset.pt){ SEL.pt=bn.dataset.pt; } else if(bn){ const v=+bn.dataset.pv; SEL.por[SEL.pt]=SEL.por[SEL.pt]===v?0:v; }
   if(x){ const v=x.dataset.x,i=SEL.x.indexOf(v); if(i>=0) SEL.x.splice(i,1); else SEL.x.push(v); }
-  if(t){SEL.t=+t.dataset.t;} if(a&&!a.disabled){SEL.a=a.dataset.a;} if(f){SEL.f=f.dataset.f;}
+  if(t){SEL.t=+t.dataset.t; if(!usaOp(CUR.p)){ SEL.o=[]; SEL.por={}; SEL.pt=""; } if(!SEL.a) SEL.a=acPrim(); } if(a&&!a.disabled){SEL.a=a.dataset.a;} if(f){SEL.f=f.dataset.f;}
   if(o){ const v=o.dataset.o,i=SEL.o.indexOf(v); if(i>=0) SEL.o.splice(i,1); else SEL.o.push(v); }
   if(t||a||o||f||x||bn){ const ob=$("#dObs"); if(ob) SEL.obs=ob.value; CUR.k==="p"?drawP():drawS(); } });
 $("#qp").onclick=()=>{Q=Math.min(20,Q+1); const ob=$("#dObs"); if(ob) SEL.obs=ob.value; CUR.k==="p"?drawP():drawS();};
 $("#qm").onclick=()=>{Q=Math.max(1,Q-1); const ob=$("#dObs"); if(ob) SEL.obs=ob.value; CUR.k==="p"?drawP():drawS();};
 let CART=[];
 $("#addB").onclick=()=>{ if(!ABERTO) return; let item;
-  if(CUR.k==="p"){ const p=CUR.p, nOpc=p.tipo==="dia"?2:(p.opc||0); if(p.lock) return; if(p.tipo==="dia"&&!ACOMP.some(a=>a.id===SEL.a&&!acOff(a))) return;
+  if(CUR.k==="p"){ const p=CUR.p, uo=usaOp(p), nOpc=uo?2:(p.opc||0); if(p.lock) return; if(uo&&!ACOMP.some(a=>a.id===SEL.a&&!acOff(a))) return;
     if(nOpc&&SEL.o.length<1){ $(".chips")?.scrollIntoView({behavior:"smooth",block:"center"}); return; }
-    const t=p.tams[SEL.t], det=[]; if(p.tams.length>1) det.push(t[0]);
-    if(p.tipo==="dia"){ const a=ACOMP.find(x=>x.id===SEL.a); det.push(`${a.nome}: ${a.itens}`); }
+    const t=p.tams[SEL.t], det=[]; if(p.tams.length>1) det.push(t[0]); if(t[2]) det.push("Acompanha: "+t[2]);
+    if(uo){ const a=ACOMP.find(x=>x.id===SEL.a); det.push(`${a.nome}: ${a.itens}`); }
     if(SEL.o.length) det.push("Opcionais: "+SEL.o.join(", "));
     if(SEL.x.length) det.push(`Adicionais (+${brl(VALOR_ADICIONAL)} cada): `+SEL.x.join(", ")); Object.entries(SEL.por).forEach(([n,v])=>{ if(v) det.push(`Porção de ${n.toLowerCase()}: ${brl(v)}`); }); const ob=($("#dObs")?.value||"").trim(); if(ob) det.push("Obs.: "+ob);
     item={n:p.n,pr:t[1]+SEL.x.length*VALOR_ADICIONAL+porTot(),det}; }
@@ -614,17 +635,18 @@ $("#addB").onclick=()=>{ if(!ABERTO) return; let item;
   hide(); upd(); const tt=$("#toast"); tt.classList.add("show"); setTimeout(()=>tt.classList.remove("show"),1600); const b=$("#openC"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); };
 
 /* ======================= carrinho ======================= */
-let MODO="entrega",PAG="",EDIT=false,GEO=null,PF=lsG("dmae2_perfil")||{};
+let MODO=lsG("dmae2_modo")||"entrega",PAG=lsG("dmae2_pag")||"",EDITP=null,EDIT=false,GEO=null,PF=lsG("dmae2_perfil")||{};
 const sub=()=>CART.reduce((s,l)=>s+l.pr*l.q,0);
 const TAXA_CARTAO={"Débito":2,"Crédito":5};  // % — pode mudar na planilha (Config)
-const pctC=()=>TAXA_CARTAO[PAG]||0; const taxaC=()=>Math.round(sub()*pctC())/100;
-function upd(){ const n=CART.reduce((s,l)=>s+l.q,0); $("#cN").textContent=n; $("#cT").textContent=brl(sub()); $("#cbar").classList.toggle("show",n>0); document.body.classList.toggle("temcart",n>0);
+const pctC=()=>EDITP?EDITP.pct:(TAXA_CARTAO[PAG]||0); const taxaC=()=>Math.round(sub()*pctC())/100;
+function upd(){ const n=CART.reduce((s,l)=>s+l.q,0); $("#cN").textContent=n; $("#cT").textContent=brl(sub()); $("#cbar").classList.toggle("show",n>0||!!EDITP); document.body.classList.toggle("temcart",n>0||!!EDITP);
   $("#lines").innerHTML=CART.map((l,i)=>`<div class="ln"><div><div style="font-weight:800">${esc(l.n)}</div><div class="s">${l.det.map(esc).join("<br>")}${l.det.length?"<br>":""}${brl(l.pr*l.q)}</div></div>
     <div class="mini"><button data-dec="${i}">−</button><span>${l.q}</span><button data-inc="${i}">+</button></div></div>`).join("");
   $("#sS").textContent=brl(sub()); $("#sF").style.display=pctC()?"":"none"; $("#sFl").textContent=`Taxa do cartão (${PAG.toLowerCase()} ${pctC()}%)`; $("#sFv").textContent=brl(taxaC());
   $("#sTo").textContent=brl(sub()+taxaC()+taxaE()); $("#sT").style.display=MODO==="entrega"?"":"none";
   $("#sTl").textContent=LOC?"Entrega — "+nomeLoc(LOC):"Entrega"; $("#sTv").textContent=LOC?brl(LOC.t):"escolha o local";
-  if(!n&&$("#cart").classList.contains("show")) hide(); }
+  if(EDITP){ $("#sT").style.display=EDITP.x.taxa?"":"none"; $("#sTl").textContent="Taxa de entrega"; $("#sTv").textContent=brl(EDITP.x.taxa||0); $("#sFl").textContent=`Taxa do cartão (${String(pctC()).replace(".",",")}%)`; }
+  if(!n&&!EDITP&&$("#cart").classList.contains("show")) hide(); }
 /* ---- locais de entrega e taxas ---- */
 const LOCAIS=[
  {g:"Condomínios",t:5,c:1,l:["Harmonia","Vida Nova","Liberdade","Felicidade","Violeta","Jasmim","Verona"]},
@@ -633,7 +655,7 @@ const LOCAIS=[
 const LOC_MAP={}; LOCAIS.forEach(G=>G.l.forEach(x=>{ const [n,t]=Array.isArray(x)?x:[x,G.t]; LOC_MAP[n]={n,t,c:!!G.c,g:G.g}; }));
 const nomeLoc=L=>L?(L.c?"Condomínio "+L.n:L.n):"";
 let LOC=(PF.loc&&LOC_MAP[PF.loc])||null, TIPO=LOC?(LOC.c?"cond":"casa"):"";
-const taxaE=()=>MODO==="entrega"&&LOC?LOC.t:0;
+const taxaE=()=>EDITP?(EDITP.x.taxa||0):(MODO==="entrega"&&LOC?LOC.t:0);
 const nomes=G=>G.l.map(x=>Array.isArray(x)?x[0]:x);
 function drawLoc(){ $$("[data-tipo]").forEach(b=>b.classList.toggle("on",b.dataset.tipo===TIPO)); $("#bxCasa").classList.toggle("on",TIPO==="casa"); $("#bxCond").classList.toggle("on",TIPO==="cond");
   $("#pBai").innerHTML=`<option value="">Escolha seu bairro</option>`+LOCAIS.filter(G=>!G.c).map(G=>`<optgroup label="${G.g}">`+nomes(G).map(n=>`<option value="${esc(n)}"${LOC&&LOC.n===n?" selected":""}>${esc(n)} — ${brl(LOC_MAP[n].t)}</option>`).join("")+"</optgroup>").join("");
@@ -649,14 +671,14 @@ $("#geoB").onclick=()=>{ if(!navigator.geolocation){ $("#geoI").textContent="Seu
   navigator.geolocation.getCurrentPosition(p=>{ GEO={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6)}; $("#geoB").textContent="📍 Atualizar localização"; $("#geoI").textContent="✅ Localização recebida"; $("#geoI").className="ok"; },
   ()=>{ $("#geoB").textContent="📍 Enviar minha localização"; $("#geoI").textContent="Tudo bem! Seguimos pelo endereço digitado."; },{enableHighAccuracy:true,timeout:15000}); };
 const er=el=>{ el.classList.remove("err"); void el.offsetWidth; el.classList.add("err"); el.focus?.(); };
-$("#send").onclick=()=>{ if(!CART.length||!ABERTO) return; const r=$("#pfF").style.display==="none";
+$("#send").onclick=()=>{ if(EDITP) return salvaEdicao(); if(!CART.length||!ABERTO) return; const r=$("#pfF").style.display==="none";
   const p=r?{...PF}:{nome:$("#pNome").value.trim(),tel:$("#pTel").value.trim(),end:$("#pEnd").value.trim(),ref:$("#pRef").value.trim(),bloco:$("#pBloco").value.trim(),apto:$("#pApto").value.trim(),loc:LOC?LOC.n:""};
   if(!r){ if(!p.nome) return er($("#pNome")); if(p.tel.replace(/\D/g,"").length<10) return er($("#pTel"));
     if(MODO==="entrega"){ if(!TIPO){ $("#tipos").scrollIntoView({behavior:"smooth",block:"center"}); return er($("#tipos")); }
       if(!LOC){ const z=TIPO==="cond"?$("#conds"):$("#pBai"); z.scrollIntoView({behavior:"smooth",block:"center"}); return er(z); }
       if(LOC.c){ if(!p.bloco) return er($("#pBloco")); if(!p.apto) return er($("#pApto")); } else if(!p.end) return er($("#pEnd")); } }
   if(!PAG){ $$("#pag .ck").forEach(er); return; }
-  if(!r&&$("#pSv").checked){ PF={...PF,...p}; lsS("dmae2_perfil",PF); }
+  if(!r&&$("#pSv").checked){ PF={...PF,...p}; lsS("dmae2_perfil",PF); } lsS("dmae2_modo",MODO); lsS("dmae2_pag",PAG);
   let m=`🔥 *PEDIDO — COMERCIAL D'MÃE*\n${MODO==="entrega"?"🛵 Entrega":"🏠 Retirada no local"}\n\n`+CART.map(l=>`• ${l.q}x *${l.n}*${l.det.length?"\n   "+l.det.join("\n   "):""}\n   ${brl(l.pr*l.q)}`).join("\n");
   m+=`\n\nSubtotal: ${brl(sub())}${pctC()?`\nTaxa do cartão (${PAG.toLowerCase()} ${pctC()}%): ${brl(taxaC())}`:""}${MODO==="entrega"?`\nTaxa de entrega (${nomeLoc(LOC)}): ${brl(LOC.t)}`:""}\n*Total: ${brl(sub()+taxaC()+taxaE())}*\n\n👤 ${p.nome}\n📱 ${p.tel}`;
   if(MODO==="entrega"){ m+=LOC.c?`\n🏢 *${nomeLoc(LOC)}*\n   Bloco ${p.bloco} · Apto ${p.apto}`:`\n📍 ${p.end} — *${LOC.n}*`; if(p.ref) m+=`\n   Ref.: ${p.ref}`; if(GEO) m+=`\n🗺️ Localização: https://maps.google.com/?q=${GEO.lat},${GEO.lng}`; }
@@ -675,7 +697,7 @@ async function enviaOnline(p,m){ if(ENVIANDO) return; const b=$("#send"), agora=
   const zap=n=>`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msgZap(p,n,tr,ob))}`, uOk=zap(ped.num), uSo=zap("");
   ENVIANDO=true; b.disabled=true; b.innerHTML='<span class="sp"></span>Enviando…'; $("#sErr").style.display="none";
   try{ const id=await Promise.race([DB.criar(ped),new Promise((_,r)=>setTimeout(()=>r(new Error("tempo")),15000))]);
-    lsS("dmae_pedido",{id,num:ped.num,abrir:true}); CART=[]; $("#obs").value=""; $("#troco").value=""; ENVIANDO=false; b.disabled=false; b.textContent="Enviar pedido"; upd(); hide(); acompanhar(id,true);
+    lsS("dmae_abrir",id); CART=[]; $("#obs").value=""; $("#troco").value=""; ENVIANDO=false; b.disabled=false; b.textContent="Enviar pedido"; upd(); hide(); acompanhar(id,ped.num,true);
     aviso("✅ Pedido registrado! Abrindo o WhatsApp…"); setTimeout(()=>{ location.href=uOk; },1200); }
   catch(e){ ENVIANDO=false; b.disabled=false; b.textContent="Enviar pedido"; location.href=uSo; } }
 function msgZap(p,n,tr,ob){ const L=[], br=x=>brl(x).replace(/ /g," "), linha="━━━━━━━━━━━━━━━";
@@ -691,30 +713,88 @@ function msgZap(p,n,tr,ob){ const L=[], br=x=>brl(x).replace(/ /g," "), linha="
   if(ob) L.push("",`📝 *Observação:* ${ob}`);
   L.push(linha,n?"✅ Pedido registrado no sistema. Acompanho o preparo pelo cardápio.":"⚠️ Pedido enviado só pelo WhatsApp (o sistema estava sem conexão).");
   return L.join("\n"); }
-/* ---- acompanhamento ---- */
-let TRK=null, TRKoff=null, ultSt=null;
+/* ---- acompanhamento (meus pedidos: vários, ficam salvos neste celular) ---- */
+const MK="dmae_meus";
+let MEUS=[], TRKS={}, TRKW={}, TRKSEL=null, ULT={}, ALTS={}, ALTW={};
 const hmT=t=>t?new Date(t).toLocaleTimeString("pt-BR",{timeZone:"America/Manaus",hour:"2-digit",minute:"2-digit"}):"";
-function acompanhar(id,abrir){ TRKoff&&TRKoff(); ultSt=null; TRKoff=DB.ouvir(id,x=>{ TRK=x; desenhaTrk(); if(abrir&&x){ abrir=false; show("#trk"); } }); }
+const ativo=x=>!!x&&x.status!=="entregue"&&x.status!=="cancelado";
+const podeEditar=x=>!!x&&(x.status==="recebido"||x.status==="preparo");
+const labS=(x,k)=>k==="pronto"?(x.modo==="balcao"?"Pronto para retirar":"Pedido pronto"):k==="entregue"?(x.modo==="balcao"?"Retirado":"Entregue"):(STATUS[k]||STATUS.recebido).t;
+const subS=(x,k)=>k==="preparo"?"A cozinha já está preparando o seu pedido.":k==="pronto"&&x.modo==="balcao"?"Pode vir buscar no Comercial D'Mãe.":(STATUS[k]||STATUS.recebido).d;
 function bipT(){ try{ const a=window._ac=window._ac||new (window.AudioContext||window.webkitAudioContext)(), t=a.currentTime; [880,1320].forEach((f,i)=>{ const o=a.createOscillator(),g=a.createGain(); o.frequency.value=f; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.0001,t+i*.18); g.gain.exponentialRampToValueAtTime(.25,t+i*.18+.02); g.gain.exponentialRampToValueAtTime(.0001,t+i*.18+.3); o.start(t+i*.18); o.stop(t+i*.18+.32); }); }catch(e){} }
-function desenhaTrk(){ const x=TRK, bt=$("#trkBtn"); if(!x){ bt.classList.remove("show"); return; }
-  const fim=x.status==="entregue"||x.status==="cancelado", et=ETAPAS(x.modo), at=et.indexOf(x.status), st=STATUS[x.status]||STATUS.recebido;
-  const lab=k=>k==="pronto"?(x.modo==="balcao"?"Pronto para retirar":"Pedido pronto"):k==="entregue"?(x.modo==="balcao"?"Retirado":"Entregue"):STATUS[k].t;
-  const sb=k=>k==="preparo"?"A cozinha já está preparando o seu pedido.":k==="pronto"&&x.modo==="balcao"?"Pode vir buscar no Comercial D'Mãe.":STATUS[k].d;
-  if(ultSt&&ultSt!==x.status){ aviso(st.i+" "+lab(x.status)); try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){} bipT(); }
-  ultSt=x.status;
-  bt.classList.toggle("show",!fim); bt.classList.toggle("ok",x.status!=="recebido"); $("#trkBtnT").textContent=`${st.i} Pedido #${x.num} · ${lab(x.status)}`;
-  $("#trkT").textContent=`Pedido #${x.num}`;
-  $("#trkB").innerHTML=`<div class="trkh ${x.status}"><span class="ic">${st.i}</span><div><b>${lab(x.status)}</b><small>${sb(x.status)}</small></div></div>
-   ${x.status==="cancelado"?"":`<ol class="steps">${et.map((k,i)=>`<li class="${i<at?"done":i===at?"cur":""}"><span class="b">${i<at?"✓":STATUS[k].i}</span><span class="tx"><b>${lab(k)}</b><small>${x.hist&&x.hist[k]?hmT(x.hist[k]):i===at+1&&!fim?"aguardando…":""}</small></span></li>`).join("")}</ol>`}
-   ${!fim?`<div class="tnote">⏱️ Esta tela atualiza sozinha. Pode deixar aberta.</div>`:""}
+function meusLer(){ let l=lsG(MK); if(!Array.isArray(l)) l=[]; const v=lsG("dmae_pedido"); if(v&&v.id&&!l.some(m=>m.id===v.id)) l.push({id:v.id,num:v.num,t:Date.now()}); lsS("dmae_pedido",null);
+  const lim=Date.now()-36*3600e3; return l.filter(m=>m&&m.id&&(m.t||0)>lim).slice(-8); }
+function meusSalva(){ lsS(MK,MEUS.map(({id,num,t,alt})=>({id,num,t,alt}))); }
+function vigia(m){ if(!TRKW[m.id]) TRKW[m.id]=DB.ouvir(m.id,x=>{ const ant=ULT[m.id]; TRKS[m.id]=x;
+    if(x&&ant&&ant!==x.status){ const st=STATUS[x.status]||STATUS.recebido; aviso(`${st.i} Pedido #${x.num}: ${labS(x,x.status)}`); try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(e){} bipT(); }
+    if(x) ULT[m.id]=x.status; desenhaTrk(); });
+  if(m.alt&&!ALTW[m.alt]) ALTW[m.alt]=DB.ouvir(m.alt,a=>{ const ant=ALTS[m.alt]&&ALTS[m.alt].status; ALTS[m.alt]=a;
+    if(a&&ant&&ant!==a.status){ if(a.status==="aplicada") aviso(`✅ Alteração do pedido #${m.num} confirmada`); else if(a.status==="recusada") aviso(`⚠️ Não deu para alterar o pedido #${m.num}`); }
+    desenhaTrk(); }); }
+function acompanhar(id,num,abrir){ let m=MEUS.find(x=>x.id===id); if(!m){ m={id,num,t:Date.now()}; MEUS.push(m); MEUS=MEUS.slice(-8); meusSalva(); }
+  TRKSEL=id; vigia(m); desenhaTrk(); if(abrir) show("#trk"); }
+function desenhaTrk(){ const bt=$("#trkBtn"), lst=MEUS.slice().reverse().filter(m=>TRKS[m.id]!==null), at=lst.filter(m=>ativo(TRKS[m.id]));
+  if(!lst.length){ bt.classList.remove("show"); if($("#trk").classList.contains("show")) hide(); return; }
+  const prin=at[0]||lst[0], px=TRKS[prin.id];
+  bt.classList.add("show"); bt.classList.toggle("ok",!!px&&px.status!=="recebido"); bt.classList.toggle("fim",!at.length);
+  $("#trkBtnT").textContent=!px?"Carregando seu pedido…":at.length>1?`${at.length} pedidos em andamento · ver status`:at.length?`${(STATUS[px.status]||STATUS.recebido).i} Pedido #${px.num} · ${labS(px,px.status)}`:"🧾 Meus pedidos de hoje";
+  if(!TRKSEL||!lst.some(m=>m.id===TRKSEL)) TRKSEL=prin.id;
+  const x=TRKS[TRKSEL], m=MEUS.find(y=>y.id===TRKSEL);
+  $("#trkT").textContent=lst.length>1?"Meus pedidos":`Pedido #${x?x.num:m.num}`;
+  const tabs=lst.length>1?`<div class="mtabs">${lst.map(k=>{ const y=TRKS[k.id]; return `<button class="mtab${k.id===TRKSEL?" on":""}" data-tsel="${k.id}"><b>Pedido #${esc(y?y.num:k.num)}</b><small>${y?(STATUS[y.status]||STATUS.recebido).i+" "+labS(y,y.status):"carregando…"}</small></button>`; }).join("")}</div>`:"";
+  if(!x){ $("#trkB").innerHTML=tabs+`<div class="tnote">⏳ Carregando o pedido…</div>`; return; }
+  const fim=!ativo(x), et=ETAPAS(x.modo), at2=et.indexOf(x.status), st=STATUS[x.status]||STATUS.recebido;
+  const al=m&&m.alt?ALTS[m.alt]:null, pend=!!al&&al.status==="recebido";
+  $("#trkB").innerHTML=`${tabs}<div class="trkh ${x.status}"><span class="ic">${st.i}</span><div><b>${labS(x,x.status)}</b><small>${subS(x,x.status)}</small></div></div>
+   ${x.status==="cancelado"?"":`<ol class="steps">${et.map((k,i)=>`<li class="${i<at2?"done":i===at2?"cur":""}"><span class="b">${i<at2?"✓":STATUS[k].i}</span><span class="tx"><b>${labS(x,k)}</b><small>${x.hist&&x.hist[k]?hmT(x.hist[k]):i===at2+1&&!fim?"aguardando…":""}</small></span></li>`).join("")}</ol>`}
+   ${!fim?`<div class="tnote">⏱️ Esta tela atualiza sozinha. Pode fechar o cardápio: quando voltar pelo link, seu pedido continua aqui.</div>`:""}
+   ${pend?`<div class="notice trkal">⏳ Sua alteração foi enviada e está aguardando a cozinha confirmar.</div>`:al&&al.status==="recusada"?`<div class="notice trkal">⚠️ Não foi possível alterar: o pedido já tinha saído do preparo. Fale com a gente pelo WhatsApp.</div>`:""}
+   ${x.alterado?`<div class="tnote">✏️ Pedido alterado ${x.alterado.por==="loja"?"pelo Comercial D'Mãe":"por você"} às ${hmT(x.alterado.em)}.</div>`:""}
    <div class="trkr"><b>Resumo</b>${x.itens.map(i=>`<div><span>${i.q}x ${esc(i.n)}${(i.det||[]).length?`<br><small style="margin:0">${i.det.map(esc).join(" · ")}</small>`:""}</span><span>${brl(i.p*i.q)}</span></div>`).join("")}
     ${x.taxa?`<div><span>Taxa de entrega</span><span>${brl(x.taxa)}</span></div>`:""}${x.taxaCartao?`<div><span>Taxa do cartão</span><span>${brl(x.taxaCartao)}</span></div>`:""}
     <div class="t"><span>Total</span><span>${brl(x.total)}</span></div><small>💳 ${esc(x.pag)}${x.end?` · 🛵 ${esc(x.end.bairro)}`:" · 🏠 Retirada"}</small></div>
+   ${podeEditar(x)&&!pend?`<button class="trkz ed" data-tedit="${x.id||TRKSEL}">✏️ Editar este pedido</button><small class="edh">Dá para acrescentar ou retirar itens enquanto o pedido está ${x.status==="recebido"?"aguardando a cozinha":"em preparo"}.</small>`:""}
    <a class="trkz" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(`Olá! Sobre o meu pedido #${x.num} (${x.cliente.nome}).${/^Pix/.test(x.pag||"")?" Segue o comprovante do Pix.":""}`)}">💬 ${/^Pix/.test(x.pag||"")?"Enviar comprovante do Pix no WhatsApp":"Falar com o Comercial D'Mãe no WhatsApp"}</a>
-   ${fim?`<button class="trkz nv" id="trkFim">Fazer um novo pedido</button>`:""}`; }
-$("#trkBtn").onclick=()=>show("#trk");
-document.addEventListener("click",e=>{ if(e.target.id==="trkFim"){ lsS("dmae_pedido",null); TRKoff&&TRKoff(); TRK=null; desenhaTrk(); hide(); } });
-(()=>{ const a=lsG("dmae_pedido"); if(a&&a.id){ acompanhar(a.id,!!a.abrir); if(a.abrir) lsS("dmae_pedido",{id:a.id,num:a.num}); } })();
+   <button class="trkz nv" id="trkNovo">🛒 Fazer outro pedido</button>
+   ${fim?`<button class="trkrm" data-trem="${TRKSEL}">Tirar este pedido da lista</button>`:""}`; }
+$("#trkBtn").onclick=()=>{ const at=MEUS.slice().reverse().find(m=>ativo(TRKS[m.id])); if(at) TRKSEL=at.id; desenhaTrk(); show("#trk"); };
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-tsel],[data-tedit],[data-trem],#trkNovo"); if(!t) return;
+  if(t.id==="trkNovo"){ hide(); document.getElementById("s-dia")?.scrollIntoView({behavior:"smooth"}); return; }
+  if(t.dataset.tsel){ TRKSEL=t.dataset.tsel; desenhaTrk(); $("#trk").scrollTop=0; return; }
+  if(t.dataset.tedit){ iniciaEdicao(t.dataset.tedit); return; }
+  if(t.dataset.trem){ const id=t.dataset.trem; MEUS=MEUS.filter(m=>m.id!==id); meusSalva(); try{ TRKW[id]&&TRKW[id](); }catch(e){} delete TRKW[id]; delete TRKS[id]; TRKSEL=null; desenhaTrk(); } });
+/* ---- cliente edita o pedido (enquanto aguarda ou está em preparo) ---- */
+const pctDe=s=>{ const m=String(s||"").match(/\+\s*([\d.,]+)\s*%/); return m?num(m[1]):0; };
+function modoEd(){ const on=!!EDITP; $("#edBan").hidden=!on; if(on) $("#edBanT").textContent=`✏️ Editando o pedido #${EDITP.num}`;
+  ["#modo","#pfF","#pag"].forEach(q=>{ const b=$(q)&&$(q).closest(".blk"); if(b) b.style.display=on?"none":""; });
+  $("#send").textContent=on?"Salvar alterações do pedido":"Enviar pedido"; $("#cL").textContent=on?`Pedido #${EDITP.num} em edição`:"Ver meu pedido"; }
+function iniciaEdicao(id){ const x=TRKS[id]; if(!podeEditar(x)){ aviso("Este pedido não pode mais ser alterado"); return; } if(EDITP) fimEdicao();
+  EDITP={id,x,num:x.num,prev:CART,obs:$("#obs").value,pct:pctDe(x.pag)};
+  CART=x.itens.map(i=>({n:i.n,pr:i.p,det:i.det||[],q:i.q,key:i.n+"|"+(i.det||[]).join("|")})); $("#obs").value=x.obs||"";
+  modoEd(); upd(); $("#sErr").style.display="none"; show("#cart"); }
+function fimEdicao(){ if(!EDITP) return; CART=EDITP.prev||[]; $("#obs").value=EDITP.obs||""; EDITP=null; modoEd(); upd(); }
+$("#edMais").onclick=()=>{ hide(); document.getElementById("s-dia")?.scrollIntoView({behavior:"smooth"}); aviso("Escolha o que quer acrescentar e depois toque no pedido em edição"); };
+$("#edCanc").onclick=()=>{ const id=EDITP&&EDITP.id; fimEdicao(); if(id){ TRKSEL=id; desenhaTrk(); show("#trk"); } else hide(); };
+function msgAlt(a){ const L=[`✏️ *ALTERAÇÃO DO PEDIDO #${a.num}*`,"━━━━━━━━━━━━━━━",`👤 ${a.cliente.nome} · 📱 ${a.cliente.tel}`,"","🍽️ *PEDIDO ATUALIZADO*"];
+  a.itens.forEach(i=>{ L.push(`*${i.q}x ${i.n}* — ${brl(i.p*i.q)}`); (i.det||[]).forEach(d=>L.push(`   ▸ ${d}`)); });
+  L.push("",`Subtotal: ${brl(a.subtotal)}`); if(a.taxa) L.push(`Entrega: ${brl(a.taxa)}`); if(a.taxaCartao) L.push(`Taxa do cartão: ${brl(a.taxaCartao)}`);
+  L.push(`*TOTAL: ${brl(a.total)}*`,`💳 ${a.pag}`); if(a.obs) L.push(`📝 Obs.: ${a.obs}`); return L.join("\n"); }
+async function salvaEdicao(){ if(ENVIANDO||!EDITP) return; const E=EDITP, x=E.x, b=$("#send");
+  if(!CART.length){ aviso("O pedido precisa ter pelo menos 1 item"); return; }
+  if(!podeEditar(TRKS[E.id]||x)){ aviso("⚠️ O pedido já saiu do preparo e não pode mais ser alterado"); fimEdicao(); hide(); return; }
+  const agora=Date.now(), sb=sub(), tc=taxaC(), ob=$("#obs").value.trim();
+  const alt={ loja:LOJA_ID, tipo:"alteracao", alteraDe:E.id, num:x.num, dia:hojeISO(), criado:agora, status:"recebido", hist:{recebido:agora},
+    cliente:x.cliente, modo:x.modo, mesa:x.mesa||"", end:x.end||null, itens:CART.map(l=>({n:l.n,det:l.det,q:l.q,p:l.pr})),
+    subtotal:sb, taxa:x.taxa||0, taxaCartao:tc, total:Math.round((sb+tc+(x.taxa||0))*100)/100, pag:String(x.pag||"").replace(/=\s*R\$\s*[\d.,]+/,"= "+brl(tc)), troco:x.troco||"", obs:ob };
+  const wa=t=>`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(t)}`, msg=msgAlt(alt);
+  ENVIANDO=true; b.disabled=true; b.innerHTML='<span class="sp"></span>Salvando…';
+  try{ const aid=await Promise.race([DB.criar(alt),new Promise((_,r)=>setTimeout(()=>r(new Error("tempo")),15000))]);
+    const m=MEUS.find(y=>y.id===E.id); if(m){ m.alt=aid; meusSalva(); vigia(m); }
+    ENVIANDO=false; b.disabled=false; fimEdicao(); TRKSEL=E.id; desenhaTrk(); show("#trk"); lsS("dmae_abrir",E.id);
+    aviso("✏️ Alteração enviada! Abrindo o WhatsApp…"); setTimeout(()=>{ location.href=wa(msg); },1200); }
+  catch(e){ ENVIANDO=false; b.disabled=false; fimEdicao(); hide(); location.href=wa(msg+"\n⚠️ Alteração enviada só pelo WhatsApp (o sistema estava sem conexão)."); } }
+MEUS=meusLer(); meusSalva(); MEUS.forEach(vigia);
+(()=>{ const ab=lsG("dmae_abrir"); lsS("dmae_abrir",null); if(ab&&MEUS.some(m=>m.id===ab)){ TRKSEL=ab; show("#trk"); } desenhaTrk(); })();
 /* ---- aberto/fechado e itens esgotados (controlados pelo painel) ---- */
 DB.ouvirLoja(o=>{ const f=o.aberto===false; if(f!==FECHADO_P){ const era=FECHADO_P; FECHADO_P=f; setStatus(...ST_PLAN); if(CUR&&$("#det").classList.contains("show")) (CUR.k==="p"?drawP():drawS()); if(era&&!f) aviso("🟢 Abrimos! Já pode enviar o seu pedido"); } });
 DB.ouvirOff(o=>{ OFF=o||{}; try{ if(typeof SEL!=="undefined"&&SEL){ if(SEL.a){ const ac=ACOMP.find(a=>a.id===SEL.a); if(!ac||acOff(ac)) SEL.a=acPrim(); } if(SEL.o) SEL.o=SEL.o.filter(x=>!OFF["Opcionais|"+x]); if(SEL.x) SEL.x=SEL.x.filter(x=>!OFF["Adicionais|"+x]); if(SEL.por) Object.keys(SEL.por).forEach(n=>{ if(OFF["Porcoes|"+n]){ delete SEL.por[n]; if(SEL.pt===n) SEL.pt=null; } }); } if(CUR&&$("#det").classList.contains("show")) (CUR.k==="p"?drawP():drawS()); }catch(e){} const antes=CART.length; CART=CART.filter(l=>!OFF["Pratos|"+l.n]&&!OFF["Bebidas|"+l.n]&&!OFF["Sobremesas|"+l.n]); renderAll(); upd(); if(CART.length!==antes) aviso("Um item do seu pedido acabou hoje"); });
