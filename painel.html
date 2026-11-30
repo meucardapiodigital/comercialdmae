@@ -257,6 +257,7 @@ html[data-tema="claro"] .cd{box-shadow:0 1px 3px rgba(80,50,20,.08)}
     <button class="opt" id="bAuto"><div><b>Impressão automática</b><small>Imprime a comanda assim que o pedido chega. Deixe ligado só no computador da cozinha.</small></div><em id="eAuto">Desligada</em></button>
     <button class="opt" id="bEnt"><div><b>Motoboys</b><small id="sEnt">Nenhum motoboy salvo.</small></div><em>Gerenciar</em></button>
     <button class="opt" id="bTeste" style="display:none"><div><b>Pedido de teste</b><small>Cria um pedido de exemplo.</small></div><em>Criar</em></button>
+    <button class="opt" id="bFinanceiro"><div><b>Financeiro</b><small>Veja saldo, receitas e despesas.</small></div><em>Abrir</em></button>
     <button class="opt" id="bSair"><div><b>Sair do painel</b><small>Para entrar de novo, use o e-mail e a senha da loja.</small></div><em>Sair</em></button>
   </div></div>
 </main>
@@ -290,11 +291,6 @@ html[data-tema="claro"] .cd{box-shadow:0 1px 3px rgba(80,50,20,.08)}
   <form id="formPix">
     <h2 id="pixTitulo" style="margin-top:0">Registrar recebimento</h2>
     <p id="pixResumo"></p>
-    <fieldset id="pixCredenciais" style="padding:10px;border:1px solid #76532b">
-      <legend>Acesso ao financeiro</legend>
-      <label style="display:block;margin-bottom:8px">E-mail <input style="width:100%" name="email" type="email" autocomplete="username" required></label>
-      <label style="display:block">Senha <input style="width:100%" name="senha" type="password" autocomplete="current-password" required></label>
-    </fieldset>
     <p id="pixErro" role="status" aria-live="polite"></p>
     <button class="edb" type="submit">Confirmar e lançar receita</button>
     <button class="edb" type="button" id="fecharPix">Fechar</button>
@@ -345,7 +341,7 @@ const DB = (() => {
       ouvirHoje(cb, erro) { return col.where("dia", "==", hojeISO()).onSnapshot(q => cb(q.docs.map(d => d.data())), erro); },
       status(id, st) { return col.doc(id).update({ status: st, ["hist." + st]: Date.now() }); },
       entrar(email, senha) { return firebase.auth().signInWithEmailAndPassword(email, senha); },
-      async sair() { await authFinanceiro?.signOut(); return firebase.auth().signOut(); },
+      sair() { return firebase.auth().signOut(); },
       logado(cb) { return firebase.auth().onAuthStateChanged(u => cb(!!u, u && u.email)); },
       ouvirOff(cb) { return dispDoc.onSnapshot(s => cb((s.exists && s.data().off) || {}), () => cb({})); },
       salvarOff(off) { return dispDoc.set({ off, atualizado: Date.now() }); }
@@ -484,6 +480,7 @@ function trataAlt(alts,lista){ alts.filter(a=>a.status==="recebido"&&!ALT_FEITAS
     else await DB.atualizar(a.id,{status:"recusada","hist.recusada":agora}); }
   catch(e){ ALT_FEITAS.delete(a.id); console.warn("alteração",e); } }); }
 DB.logado(ok=>{ if(ok) iniciar(); });
+$("#bFinanceiro").onclick = () => location.assign("./financeiro.html");
 $("#bSair").onclick=async()=>{ if(!confirm("Sair do painel?")) return; await DB.sair(); location.reload(); };
 $("#bSom").onclick=()=>{ SOM=!SOM; ac(); desenhaSom(); if(SOM) toque(); alarmeChk(); };
 $("#bAtiva").onclick=()=>{ ac(); toque(); alarmeChk(); };
@@ -511,7 +508,7 @@ const pedidoPix = p => pagCurto(p.pag).trim().toLowerCase() === "pix"
   && p.status !== "cancelado" && ["recebido","preparo","pronto","saiu","entregue"].includes(p.status);
 const formPix = document.getElementById("formPix");
 const modalPix = document.getElementById("modalPix");
-let pedidoPixAtivo, concluirEntrega, authFinanceiro, bancoFinanceiro, enviandoPix = false;
+let pedidoPixAtivo, concluirEntrega, enviandoPix = false;
 
 function abrirPix(id, entregar = false) {
   const pedido = PED.find(p => p.id === id);
@@ -520,17 +517,14 @@ function abrirPix(id, entregar = false) {
   pedidoPixAtivo = pedido;
   concluirEntrega = entregar;
   formPix.reset();
-  formPix.elements.email.value = "comercialdmae@gmail.com";
-  $("#pixCredenciais").hidden = !!authFinanceiro?.currentUser;
-  $("#pixCredenciais").disabled = !!authFinanceiro?.currentUser;
   $("#pixTitulo").textContent = entregar ? "Entregar pedido e lançar receita" : "Confirmar recebimento do Pix";
   $("#pixResumo").textContent = `Pedido #${pedido.num} · ${R(pedido.total)} · ${pagCurto(pedido.pag)}.`
     + (entregar ? "" : " Confirme após conferir o crédito no Pix.");
   formPix.querySelector('button[type="submit"]').textContent = entregar
-    ? "Entrar e concluir entrega" : "Confirmar e lançar receita";
+    ? "Concluir entrega e lançar receita" : "Confirmar e lançar receita";
   $("#pixErro").textContent = "";
   modalPix.showModal();
-  if (entregar && authFinanceiro?.currentUser) formPix.requestSubmit();
+  if (entregar) formPix.requestSubmit();
 }
 
 async function idReceitaPix(id) {
@@ -545,90 +539,55 @@ formPix.addEventListener("submit", async evento => {
   enviandoPix = true;
   const pedido = pedidoPixAtivo;
   const entregar = concluirEntrega;
-  let receitaSalva = false;
   const botao = formPix.querySelector('button[type="submit"]');
   botao.disabled = true;
   $("#pixErro").textContent = "Conferindo e salvando…";
   try {
     const pedidosBanco = firebase.firestore();
     const refPedido = pedidosBanco.collection("lojas").doc(LOJA_ID).collection("pedidos").doc(pedido.id);
-    const atual = await refPedido.get({source:"server"});
-    const dados = atual.data();
-    if (!dados || dados.total !== pedido.total || dados.pag !== pedido.pag
-      || (entregar ? !["entregue"].includes(dados.status) && proximo(dados)?.[0] !== "entregue" : !pedidoPix(dados))) {
-      throw new Error("O pedido mudou. Feche esta janela e confira os dados atualizados.");
-    }
-    const valor = dados.total;
-    const categoria = pagCurto(dados.pag).trim().slice(0, 60);
-    if (!categoria) throw new Error("O pedido está sem forma de pagamento.");
-    if (typeof valor !== "number" || !Number.isFinite(valor) || valor <= 0 || valor > 1e9) {
-      throw new Error("O pedido está com um valor inválido.");
-    }
-    if (!authFinanceiro) {
-      const app = firebase.initializeApp({
-        apiKey: "AIzaSyAYayiVW1LW1pO2GD9_Xp85KKJ_9NV-8xo",
-        authDomain: "comercialdmae-37753.firebaseapp.com",
-        projectId: "comercialdmae-37753",
-        appId: "1:937397759770:web:f177be17c0b583023dc6a3"
-      }, "financeiro-comercial-dmae");
-      authFinanceiro = firebase.auth(app);
-      bancoFinanceiro = firebase.firestore(app);
-    }
-    if (!authFinanceiro.currentUser) {
-      await authFinanceiro.setPersistence(firebase.auth.Auth.Persistence.NONE);
-      await authFinanceiro.signInWithEmailAndPassword(
-        formPix.elements.email.value.trim(), formPix.elements.senha.value
-      );
-    }
-    const receita = bancoFinanceiro.collection("financeiro").doc("comercial-dmae")
+    const receita = pedidosBanco.collection("financeiro").doc("comercial-dmae")
       .collection("registros").doc(await idReceitaPix(pedido.id));
     const data = hojeISO();
-    const registrado = await bancoFinanceiro.runTransaction(async transacao => {
-      const anterior = await transacao.get(receita);
-      if (anterior.exists) {
-        if (anterior.data().valor !== valor) {
-          throw new Error("O valor já lançado no financeiro é diferente do total do pedido. Confira a receita antes de concluir.");
-        }
-        return false;
+    const registrado = await pedidosBanco.runTransaction(async transacao => {
+      const dados = (await transacao.get(refPedido)).data();
+      if (!dados || dados.total !== pedido.total || dados.pag !== pedido.pag
+        || (entregar ? dados.status !== "entregue" && proximo(dados)?.[0] !== "entregue" : !pedidoPix(dados))) {
+        throw new Error("O pedido mudou. Feche esta janela e confira os dados atualizados.");
       }
-      transacao.set(receita, {
-        tipo:"receita", descricao:`${entregar ? "Venda SGE" : "Pix AGC"} · Pedido #${String(dados.num).slice(0, 80)}`,
-        valor, categoria, data
-      });
-      return true;
+      const valor = dados.total;
+      const categoria = pagCurto(dados.pag).trim().slice(0, 60);
+      if (!categoria) throw new Error("O pedido está sem forma de pagamento.");
+      if (typeof valor !== "number" || !Number.isFinite(valor) || valor <= 0 || valor > 1e9) {
+        throw new Error("O pedido está com um valor inválido.");
+      }
+      const anterior = await transacao.get(receita);
+      if (anterior.exists && anterior.data().valor !== valor) {
+        throw new Error("O valor já lançado no financeiro é diferente do total do pedido.");
+      }
+      if (!anterior.exists) {
+        transacao.set(receita, {
+          tipo: "receita", descricao: `${entregar ? "Venda SGE" : "Pix AGC"} · Pedido #${String(dados.num).slice(0, 80)}`,
+          valor, categoria, data
+        });
+      }
+      if (entregar && dados.status !== "entregue") {
+        transacao.update(refPedido, {status: "entregue", "hist.entregue": Date.now()});
+      }
+      return !anterior.exists;
     });
-    receitaSalva = true;
     if (entregar) {
-      await pedidosBanco.runTransaction(async transacao => {
-        const corrente = (await transacao.get(refPedido)).data();
-        if (!corrente || corrente.total !== valor || corrente.pag !== dados.pag) {
-          throw new Error("O pedido mudou durante a confirmação.");
-        }
-        if (corrente.status === "entregue") return;
-        if (proximo(corrente)?.[0] !== "entregue") throw new Error("O pedido mudou de status.");
-        transacao.update(refPedido, {status:"entregue", "hist.entregue":Date.now()});
-      });
       SEL = null;
       fechaDet();
     }
-    if (pedidoPix(dados)) pedidosPixConfirmados.add(pedido.id);
+    if (pedidoPix(pedido)) pedidosPixConfirmados.add(pedido.id);
     modalPix.close();
     desenha();
     aviso(entregar ? "Pedido entregue e receita no financeiro"
       : registrado ? "Pix lançado no financeiro" : "Este Pix já está no financeiro");
   } catch (erro) {
-    if (!receitaSalva && erro.code === "permission-denied") {
-      await authFinanceiro?.signOut().catch(() => {});
-      $("#pixCredenciais").hidden = false;
-      $("#pixCredenciais").disabled = false;
-    }
-    $("#pixErro").textContent = receitaSalva
-      ? "A receita está salva. O status da entrega não foi atualizado. Tente de novo ou confira o pedido."
-      : erro.code?.startsWith("auth/") ? erroLogin(erro)
-      : erro.code === "permission-denied" ? "Acesso negado. Entre com a conta autorizada no financeiro."
+    $("#pixErro").textContent = erro.code === "permission-denied" ? "A conta conectada não tem permissão para lançar receitas."
       : erro.code ? "Não foi possível conferir ou gravar. Tente novamente." : erro.message;
   } finally {
-    formPix.elements.senha.value = "";
     enviandoPix = false;
     botao.disabled = false;
   }
