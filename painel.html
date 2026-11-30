@@ -461,7 +461,12 @@ function iniciar2(){ $("#login").style.display="none"; $("#app").style.display="
   $("#modoP").textContent=DB.modo==="demo"?"Modo demonstração":"Online";
   $("#bTeste").style.display=DB.modo==="demo"?"":"none";
   if("Notification" in window&&Notification.permission==="default") try{Notification.requestPermission()}catch(e){}
-  ligaOff(); ligaLoja();
+  ligaOff(); ligaLoja(); ligaPedidos(); }
+/* ouve os pedidos do dia; quando vira o dia (painel aberto de um dia para o outro) troca sozinho para o dia novo */
+let DIA_PED=null;
+function viraDia(){ if(DIA_PED&&hojeISO()!==DIA_PED) ligaPedidos(); }
+setInterval(viraDia,30000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) viraDia(); }); addEventListener("focus",viraDia);
+function ligaPedidos(){ DIA_PED=hojeISO();
   OFF&&OFF(); OFF=DB.ouvirHoje(todos=>{ const lista=todos.filter(p=>!p.alteraDe); trataAlt(todos.filter(p=>p.alteraDe),lista); const antes=new Set(PED.map(p=>p.id)); PED=lista.sort((a,b)=>a.criado-b.criado);
     if(PRIMEIRA){ PRIMEIRA=false; lista.forEach(p=>IMPRESSOS.add(p.id)); } else if(AUTO){ lista.filter(p=>p.status==="recebido"&&!IMPRESSOS.has(p.id)).forEach(filaImprime); }
     PED.filter(p=>!antes.has(p.id)&&p.status==="recebido"&&antes.size).forEach(p=>{ if(document.hidden&&"Notification" in window&&Notification.permission==="granted") try{ new Notification(`Novo pedido #${p.num}`,{body:`${p.cliente.nome} · ${R(p.total)}`,icon:"icone.png"}); }catch(e){} });
