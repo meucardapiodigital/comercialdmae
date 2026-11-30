@@ -286,6 +286,20 @@ html[data-tema="claro"] .cd{box-shadow:0 1px 3px rgba(80,50,20,.08)}
   <div class="rw"><button id="eFecha">Fechar</button></div></div></div>
 <div id="rc"></div>
 
+<dialog id="modalPix" style="max-width:min(420px,calc(100vw - 28px));width:100%;padding:22px;border:1px solid #76532b;border-radius:16px;background:#1c130e;color:#fff3dd">
+  <form id="formPix">
+    <h2 style="margin-top:0">Confirmar recebimento do Pix</h2>
+    <p id="pixResumo"></p>
+    <fieldset id="pixCredenciais" style="padding:10px;border:1px solid #76532b">
+      <legend>Acesso ao financeiro</legend>
+      <label style="display:block;margin-bottom:8px">E-mail <input style="width:100%" name="email" type="email" autocomplete="username" required></label>
+      <label style="display:block">Senha <input style="width:100%" name="senha" type="password" autocomplete="current-password" required></label>
+    </fieldset>
+    <p id="pixErro" role="status" aria-live="polite"></p>
+    <button class="edb" type="submit">Confirmar e lançar receita</button>
+    <button class="edb" type="button" id="fecharPix">Fechar</button>
+  </form>
+</dialog>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -331,7 +345,7 @@ const DB = (() => {
       ouvirHoje(cb, erro) { return col.where("dia", "==", hojeISO()).onSnapshot(q => cb(q.docs.map(d => d.data())), erro); },
       status(id, st) { return col.doc(id).update({ status: st, ["hist." + st]: Date.now() }); },
       entrar(email, senha) { return firebase.auth().signInWithEmailAndPassword(email, senha); },
-      sair() { return firebase.auth().signOut(); },
+      async sair() { await authFinanceiro?.signOut(); return firebase.auth().signOut(); },
       logado(cb) { return firebase.auth().onAuthStateChanged(u => cb(!!u, u && u.email)); },
       ouvirOff(cb) { return dispDoc.onSnapshot(s => cb((s.exists && s.data().off) || {}), () => cb({})); },
       salvarOff(off) { return dispDoc.set({ off, atualizado: Date.now() }); }
@@ -487,6 +501,103 @@ const proximo=p=>({recebido:["preparo","Aceitar e começar preparo"],preparo:["p
 const curto=p=>({recebido:"Aceitar pedido",preparo:"Marcar como pronto",pronto:p.modo==="entrega"?"Saiu para entrega":"Entregue",saiu:"Concluir pedido"})[p.status];
 const modoTag=p=>p.modo==="entrega"?`<span class="e">Entrega</span>`:p.modo==="mesa"?`<span class="m">Mesa ${esc(p.mesa||"")}</span>`:`<span class="b">Retirada</span>`;
 const pagCurto=s=>String(s||"").replace(/\s*\(.*\)\s*$/,"");
+const pedidosPixConfirmados = new Set();
+const pedidoPix = p => pagCurto(p.pag).trim().toLowerCase() === "pix"
+  && p.status !== "cancelado" && ["recebido","preparo","pronto","saiu","entregue"].includes(p.status);
+const formPix = document.getElementById("formPix");
+const modalPix = document.getElementById("modalPix");
+let pedidoPixAtivo, authFinanceiro, bancoFinanceiro, enviandoPix = false;
+
+function abrirPix(id) {
+  const pedido = PED.find(p => p.id === id);
+  if (DB.modo !== "online" || !pedido || !pedidoPix(pedido) || modalPix.open) return;
+  pedidoPixAtivo = pedido;
+  formPix.reset();
+  formPix.elements.email.value = "comercialdmae@gmail.com";
+  $("#pixCredenciais").hidden = !!authFinanceiro?.currentUser;
+  $("#pixCredenciais").disabled = !!authFinanceiro?.currentUser;
+  $("#pixResumo").textContent = `Pedido #${pedido.num} · ${R(pedido.total)}. Confirme após conferir o crédito no Pix.`;
+  $("#pixErro").textContent = "";
+  modalPix.showModal();
+}
+
+async function idReceitaPix(id) {
+  const chave = new TextEncoder().encode(`AGC/${FIREBASE_CONFIG.projectId}/${LOJA_ID}/${id}`);
+  const hash = await crypto.subtle.digest("SHA-256", chave);
+  return Array.from(new Uint8Array(hash).slice(0, 10), b => b.toString(16).padStart(2, "0")).join("");
+}
+
+formPix.addEventListener("submit", async evento => {
+  evento.preventDefault();
+  if (enviandoPix) return;
+  enviandoPix = true;
+  const pedido = pedidoPixAtivo;
+  const botao = formPix.querySelector('button[type="submit"]');
+  botao.disabled = true;
+  $("#pixErro").textContent = "Conferindo e salvando…";
+  try {
+    const atual = await firebase.firestore().collection("lojas").doc(LOJA_ID)
+      .collection("pedidos").doc(pedido.id).get({source:"server"});
+    const dados = atual.data();
+    if (!dados || !pedidoPix(dados) || dados.total !== pedido.total) {
+      throw new Error("O pedido mudou. Feche esta janela e confira os dados atualizados.");
+    }
+    const valor = dados.total;
+    if (typeof valor !== "number" || !Number.isFinite(valor) || valor <= 0 || valor > 1e9) {
+      throw new Error("O pedido está com um valor inválido.");
+    }
+    if (!authFinanceiro) {
+      const app = firebase.initializeApp({
+        apiKey: "AIzaSyAYayiVW1LW1pO2GD9_Xp85KKJ_9NV-8xo",
+        authDomain: "comercialdmae-37753.firebaseapp.com",
+        projectId: "comercialdmae-37753",
+        appId: "1:937397759770:web:f177be17c0b583023dc6a3"
+      }, "financeiro-comercial-dmae");
+      authFinanceiro = firebase.auth(app);
+      bancoFinanceiro = firebase.firestore(app);
+    }
+    if (!authFinanceiro.currentUser) {
+      await authFinanceiro.setPersistence(firebase.auth.Auth.Persistence.NONE);
+      await authFinanceiro.signInWithEmailAndPassword(
+        formPix.elements.email.value.trim(), formPix.elements.senha.value
+      );
+    }
+    const receita = bancoFinanceiro.collection("financeiro").doc("comercial-dmae")
+      .collection("registros").doc(await idReceitaPix(pedido.id));
+    const data = hojeISO();
+    const registrado = await bancoFinanceiro.runTransaction(async transacao => {
+      if ((await transacao.get(receita)).exists) return false;
+      transacao.set(receita, {
+        tipo:"receita", descricao:`Pix AGC · Pedido #${String(dados.num).slice(0, 80)}`,
+        valor, categoria:"Pix", data
+      });
+      return true;
+    });
+    pedidosPixConfirmados.add(pedido.id);
+    modalPix.close();
+    desenha();
+    aviso(registrado ? "Pix lançado no financeiro" : "Este Pix já está no financeiro");
+  } catch (erro) {
+    if (erro.code === "permission-denied") {
+      await authFinanceiro?.signOut().catch(() => {});
+      $("#pixCredenciais").hidden = false;
+      $("#pixCredenciais").disabled = false;
+    }
+    $("#pixErro").textContent = erro.code?.startsWith("auth/") ? erroLogin(erro)
+      : erro.code === "permission-denied" ? "Acesso negado. Entre com a conta autorizada no financeiro."
+      : erro.code ? "Não foi possível conferir ou gravar. Tente novamente." : erro.message;
+  } finally {
+    formPix.elements.senha.value = "";
+    enviandoPix = false;
+    botao.disabled = false;
+  }
+});
+
+modalPix.addEventListener("cancel", evento => {
+  if (enviandoPix) evento.preventDefault();
+});
+$("#fecharPix").onclick = () => { if (!enviandoPix) modalPix.close(); };
+
 function card(p){ const m=min(p), nx=proximo(p);
   return `<div class="cd${p.status==="recebido"?" novo":""}${SEL===p.id?" sel":""}" data-sel="${p.id}" role="button" tabindex="0">
     <div class="h"><span>#${esc(p.num)}</span><small class="${m>=45?"late":""}" style="color:var(${(COLS.find(c=>c[0]===p.status)||[])[2]||"--mu"})">${m<1?"agora":"há "+m+" min"}</small></div>
@@ -524,6 +635,7 @@ function desenhaDet(){ const p=PED.find(x=>x.id===SEL), d=$("#det");
       ${p.taxaCartao?`<div class="ln mu"><span>Taxa do cartão</span><span>${R(p.taxaCartao)}</span></div>`:""}
       <div class="ln tot"><span>Total</span><span>${R(p.total)}</span></div>
       <span class="mu">Pagamento: ${esc(p.pag)}${p.troco?` · troco para R$ ${esc(p.troco)}`:""}</span></div>
+    ${DB.modo==="online"&&pedidoPix(p)?`<button type="button" class="edb" data-pix="${esc(p.id)}"${pedidosPixConfirmados.has(p.id)?" disabled":""}>${pedidosPixConfirmados.has(p.id)?"Pix lançado no financeiro":"Confirmar recebimento do Pix"}</button>`:""}
     ${p.obs?`<div class="ob"><b>Observação:</b> ${esc(p.obs)}</div>`:""}
     <div class="acs"><button class="ac" data-pr="${p.id}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6 M6 18H4v-7h16v7h-2 M7 14h10v7H7z"/></svg>Imprimir</button>
       <button class="ac z" data-zc="${p.id}"${tel?"":" disabled"}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20l1.5-4A8 8 0 1 1 8 18.5z"/></svg>WhatsApp</button>
@@ -693,6 +805,7 @@ $("#sRec").onclick=()=>{ $("#sFr").src=URL_CARDAPIO+"?t="+Date.now(); };
 /* ---------- cliques ---------- */
 document.addEventListener("click",async e=>{ const b=e.target.closest("button,[data-sel]"); if(!b) return; const d=b.dataset;
   if("temaBt" in d){ trocaTema(); return; }
+  if(d.pix){ e.stopPropagation(); abrirPix(d.pix); return; }
   if(d.edp){ e.stopPropagation(); abreEdP(d.edp); return; }
   if(d.edq!==undefined){ const i=EDP&&EDP.itens[+d.edq]; if(i){ i.q+=+d.d; if(i.q<=0) EDP.itens.splice(+d.edq,1); desenhaEdP(); } return; }
   if(d.v){ mostra(d.v); return; }
