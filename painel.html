@@ -288,7 +288,7 @@ html[data-tema="claro"] .cd{box-shadow:0 1px 3px rgba(80,50,20,.08)}
 
 <dialog id="modalPix" style="max-width:min(420px,calc(100vw - 28px));width:100%;padding:22px;border:1px solid #76532b;border-radius:16px;background:#1c130e;color:#fff3dd">
   <form id="formPix">
-    <h2 style="margin-top:0">Confirmar recebimento do Pix</h2>
+    <h2 id="pixTitulo" style="margin-top:0">Registrar recebimento</h2>
     <p id="pixResumo"></p>
     <fieldset id="pixCredenciais" style="padding:10px;border:1px solid #76532b">
       <legend>Acesso ao financeiro</legend>
@@ -506,19 +506,26 @@ const pedidoPix = p => pagCurto(p.pag).trim().toLowerCase() === "pix"
   && p.status !== "cancelado" && ["recebido","preparo","pronto","saiu","entregue"].includes(p.status);
 const formPix = document.getElementById("formPix");
 const modalPix = document.getElementById("modalPix");
-let pedidoPixAtivo, authFinanceiro, bancoFinanceiro, enviandoPix = false;
+let pedidoPixAtivo, concluirEntrega, authFinanceiro, bancoFinanceiro, enviandoPix = false;
 
-function abrirPix(id) {
+function abrirPix(id, entregar = false) {
   const pedido = PED.find(p => p.id === id);
-  if (DB.modo !== "online" || !pedido || !pedidoPix(pedido) || modalPix.open) return;
+  if (DB.modo !== "online" || !pedido || modalPix.open) return;
+  if (entregar ? proximo(pedido)?.[0] !== "entregue" : !pedidoPix(pedido)) return;
   pedidoPixAtivo = pedido;
+  concluirEntrega = entregar;
   formPix.reset();
   formPix.elements.email.value = "comercialdmae@gmail.com";
   $("#pixCredenciais").hidden = !!authFinanceiro?.currentUser;
   $("#pixCredenciais").disabled = !!authFinanceiro?.currentUser;
-  $("#pixResumo").textContent = `Pedido #${pedido.num} · ${R(pedido.total)}. Confirme após conferir o crédito no Pix.`;
+  $("#pixTitulo").textContent = entregar ? "Entregar pedido e lançar receita" : "Confirmar recebimento do Pix";
+  $("#pixResumo").textContent = `Pedido #${pedido.num} · ${R(pedido.total)} · ${pagCurto(pedido.pag)}.`
+    + (entregar ? "" : " Confirme após conferir o crédito no Pix.");
+  formPix.querySelector('button[type="submit"]').textContent = entregar
+    ? "Entrar e concluir entrega" : "Confirmar e lançar receita";
   $("#pixErro").textContent = "";
   modalPix.showModal();
+  if (entregar && authFinanceiro?.currentUser) formPix.requestSubmit();
 }
 
 async function idReceitaPix(id) {
@@ -532,17 +539,23 @@ formPix.addEventListener("submit", async evento => {
   if (enviandoPix) return;
   enviandoPix = true;
   const pedido = pedidoPixAtivo;
+  const entregar = concluirEntrega;
+  let receitaSalva = false;
   const botao = formPix.querySelector('button[type="submit"]');
   botao.disabled = true;
   $("#pixErro").textContent = "Conferindo e salvando…";
   try {
-    const atual = await firebase.firestore().collection("lojas").doc(LOJA_ID)
-      .collection("pedidos").doc(pedido.id).get({source:"server"});
+    const pedidosBanco = firebase.firestore();
+    const refPedido = pedidosBanco.collection("lojas").doc(LOJA_ID).collection("pedidos").doc(pedido.id);
+    const atual = await refPedido.get({source:"server"});
     const dados = atual.data();
-    if (!dados || !pedidoPix(dados) || dados.total !== pedido.total) {
+    if (!dados || dados.total !== pedido.total || dados.pag !== pedido.pag
+      || (entregar ? !["entregue"].includes(dados.status) && proximo(dados)?.[0] !== "entregue" : !pedidoPix(dados))) {
       throw new Error("O pedido mudou. Feche esta janela e confira os dados atualizados.");
     }
     const valor = dados.total;
+    const categoria = pagCurto(dados.pag).trim().slice(0, 60);
+    if (!categoria) throw new Error("O pedido está sem forma de pagamento.");
     if (typeof valor !== "number" || !Number.isFinite(valor) || valor <= 0 || valor > 1e9) {
       throw new Error("O pedido está com um valor inválido.");
     }
@@ -566,24 +579,47 @@ formPix.addEventListener("submit", async evento => {
       .collection("registros").doc(await idReceitaPix(pedido.id));
     const data = hojeISO();
     const registrado = await bancoFinanceiro.runTransaction(async transacao => {
-      if ((await transacao.get(receita)).exists) return false;
+      const anterior = await transacao.get(receita);
+      if (anterior.exists) {
+        if (anterior.data().valor !== valor) {
+          throw new Error("O valor já lançado no financeiro é diferente do total do pedido. Confira a receita antes de concluir.");
+        }
+        return false;
+      }
       transacao.set(receita, {
-        tipo:"receita", descricao:`Pix AGC · Pedido #${String(dados.num).slice(0, 80)}`,
-        valor, categoria:"Pix", data
+        tipo:"receita", descricao:`${entregar ? "Venda SGE" : "Pix AGC"} · Pedido #${String(dados.num).slice(0, 80)}`,
+        valor, categoria, data
       });
       return true;
     });
-    pedidosPixConfirmados.add(pedido.id);
+    receitaSalva = true;
+    if (entregar) {
+      await pedidosBanco.runTransaction(async transacao => {
+        const corrente = (await transacao.get(refPedido)).data();
+        if (!corrente || corrente.total !== valor || corrente.pag !== dados.pag) {
+          throw new Error("O pedido mudou durante a confirmação.");
+        }
+        if (corrente.status === "entregue") return;
+        if (proximo(corrente)?.[0] !== "entregue") throw new Error("O pedido mudou de status.");
+        transacao.update(refPedido, {status:"entregue", "hist.entregue":Date.now()});
+      });
+      SEL = null;
+      fechaDet();
+    }
+    if (pedidoPix(dados)) pedidosPixConfirmados.add(pedido.id);
     modalPix.close();
     desenha();
-    aviso(registrado ? "Pix lançado no financeiro" : "Este Pix já está no financeiro");
+    aviso(entregar ? "Pedido entregue e receita no financeiro"
+      : registrado ? "Pix lançado no financeiro" : "Este Pix já está no financeiro");
   } catch (erro) {
-    if (erro.code === "permission-denied") {
+    if (!receitaSalva && erro.code === "permission-denied") {
       await authFinanceiro?.signOut().catch(() => {});
       $("#pixCredenciais").hidden = false;
       $("#pixCredenciais").disabled = false;
     }
-    $("#pixErro").textContent = erro.code?.startsWith("auth/") ? erroLogin(erro)
+    $("#pixErro").textContent = receitaSalva
+      ? "A receita está salva. O status da entrega não foi atualizado. Tente de novo ou confira o pedido."
+      : erro.code?.startsWith("auth/") ? erroLogin(erro)
       : erro.code === "permission-denied" ? "Acesso negado. Entre com a conta autorizada no financeiro."
       : erro.code ? "Não foi possível conferir ou gravar. Tente novamente." : erro.message;
   } finally {
@@ -815,7 +851,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest("button,[d
   if(d.pr){ const p=PED.find(x=>x.id===d.pr); p&&imprimir(p); return; }
   if(d.zap){ const p=PED.find(x=>x.id===d.zap); p&&enviaZap(p); return; }
   if(d.zc){ const p=PED.find(x=>x.id===d.zc), t=p&&String(p.cliente.tel||"").replace(/\D/g,""); if(t) window.open(`https://wa.me/55${t}?text=${encodeURIComponent(`Olá, ${p.cliente.nome}! Aqui é do Comercial D’Mãe, sobre o seu pedido #${p.num}.`)}`,"_blank"); return; }
-  if(d.st){ e.stopPropagation(); if(d.st==="cancelado"&&!confirm("Cancelar este pedido? O cliente verá o pedido como cancelado.")) return;
+  if(d.st){ e.stopPropagation(); if(d.st==="entregue"&&DB.modo==="online"){ abrirPix(d.id,true); return; } if(d.st==="cancelado"&&!confirm("Cancelar este pedido? O cliente verá o pedido como cancelado.")) return;
     b.disabled=true; try{ await DB.status(d.id,d.st); if(d.st==="entregue"||d.st==="cancelado"){ SEL=null; fechaDet(); } }catch(err){ alert("Não foi possível atualizar. Verifique a internet."); b.disabled=false; } return; }
   if(d.sel){ if(VIEW==="fin") mostra("pedidos"); abreDet(d.sel); return; }
   if(b.id==="bTeste"){ const n=["Ana","Bruno","Carla","Diego"][Math.floor(Math.random()*4)], t=Date.now();
