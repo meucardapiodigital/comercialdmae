@@ -272,7 +272,7 @@ html[data-tema="claro"] .cd{box-shadow:0 1px 3px rgba(80,50,20,.08)}
 </nav>
 </div>
 
-<div class="salvo" id="salvo">Cardápio atualizado</div>
+<div class="salvo" id="salvo" role="status" aria-live="polite">Cardápio atualizado</div>
 <div id="mEd"><div class="bx2"><h3 class="cz" id="edTit">Editar pedido</h3><p>Mude as quantidades (no − até zerar, o item sai) ou acrescente itens. O cliente vê a alteração na hora.</p>
   <div id="edL"></div>
   <div class="edAdd"><b>Acrescentar item</b><select id="edSel"><option value="">Carregando cardápio…</option></select>
@@ -289,9 +289,8 @@ html[data-tema="claro"] .cd{box-shadow:0 1px 3px rgba(80,50,20,.08)}
 
 <dialog id="modalPix" style="max-width:min(420px,calc(100vw - 28px));width:100%;padding:22px;border:1px solid #76532b;border-radius:16px;background:#1c130e;color:#fff3dd">
   <form id="formPix">
-    <h2 id="pixTitulo" style="margin-top:0">Registrar recebimento</h2>
+    <h2 style="margin-top:0">Confirmar recebimento do Pix</h2>
     <p id="pixResumo"></p>
-    <p id="pixErro" role="status" aria-live="polite"></p>
     <button class="edb" type="submit">Confirmar e lançar receita</button>
     <button class="edb" type="button" id="fecharPix">Fechar</button>
   </form>
@@ -508,23 +507,25 @@ const pedidoPix = p => pagCurto(p.pag).trim().toLowerCase() === "pix"
   && p.status !== "cancelado" && ["recebido","preparo","pronto","saiu","entregue"].includes(p.status);
 const formPix = document.getElementById("formPix");
 const modalPix = document.getElementById("modalPix");
-let pedidoPixAtivo, concluirEntrega, enviandoPix = false;
+let pedidoPixAtivo;
+const pedidosSalvando = new Set();
 
 function abrirPix(id, entregar = false) {
   const pedido = PED.find(p => p.id === id);
-  if (DB.modo !== "online" || !pedido || modalPix.open) return;
-  if (entregar ? proximo(pedido)?.[0] !== "entregue" : !pedidoPix(pedido)) return;
+  if (DB.modo !== "online" || !pedido || pedidosSalvando.has(id)) return;
+  if (entregar) {
+    if (proximo(pedido)?.[0] !== "entregue") return;
+    if (SEL === id) {
+      SEL = null;
+      fechaDet();
+    }
+    void salvarReceitaPedido(pedido, true);
+    return;
+  }
+  if (modalPix.open || !pedidoPix(pedido)) return;
   pedidoPixAtivo = pedido;
-  concluirEntrega = entregar;
-  formPix.reset();
-  $("#pixTitulo").textContent = entregar ? "Entregar pedido e lançar receita" : "Confirmar recebimento do Pix";
-  $("#pixResumo").textContent = `Pedido #${pedido.num} · ${R(pedido.total)} · ${pagCurto(pedido.pag)}.`
-    + (entregar ? "" : " Confirme após conferir o crédito no Pix.");
-  formPix.querySelector('button[type="submit"]').textContent = entregar
-    ? "Concluir entrega e lançar receita" : "Confirmar e lançar receita";
-  $("#pixErro").textContent = "";
+  $("#pixResumo").textContent = `Pedido #${pedido.num} · ${R(pedido.total)} · ${pagCurto(pedido.pag)}. Confirme após conferir o crédito no Pix.`;
   modalPix.showModal();
-  if (entregar) formPix.requestSubmit();
 }
 
 async function idReceitaPix(id) {
@@ -533,15 +534,15 @@ async function idReceitaPix(id) {
   return Array.from(new Uint8Array(hash).slice(0, 10), b => b.toString(16).padStart(2, "0")).join("");
 }
 
-formPix.addEventListener("submit", async evento => {
+formPix.addEventListener("submit", evento => {
   evento.preventDefault();
-  if (enviandoPix) return;
-  enviandoPix = true;
-  const pedido = pedidoPixAtivo;
-  const entregar = concluirEntrega;
-  const botao = formPix.querySelector('button[type="submit"]');
-  botao.disabled = true;
-  $("#pixErro").textContent = "Conferindo e salvando…";
+  modalPix.close();
+  void salvarReceitaPedido(pedidoPixAtivo, false);
+});
+
+async function salvarReceitaPedido(pedido, entregar) {
+  if (!pedido || pedidosSalvando.has(pedido.id)) return;
+  pedidosSalvando.add(pedido.id);
   try {
     const pedidosBanco = firebase.firestore();
     const refPedido = pedidosBanco.collection("lojas").doc(LOJA_ID).collection("pedidos").doc(pedido.id);
@@ -552,7 +553,7 @@ formPix.addEventListener("submit", async evento => {
       const dados = (await transacao.get(refPedido)).data();
       if (!dados || dados.total !== pedido.total || dados.pag !== pedido.pag
         || (entregar ? dados.status !== "entregue" && proximo(dados)?.[0] !== "entregue" : !pedidoPix(dados))) {
-        throw new Error("O pedido mudou. Feche esta janela e confira os dados atualizados.");
+        throw new Error("O pedido mudou. Confira os dados atualizados e tente novamente.");
       }
       const valor = dados.total;
       const categoria = pagCurto(dados.pag).trim().slice(0, 60);
@@ -575,28 +576,20 @@ formPix.addEventListener("submit", async evento => {
       }
       return !anterior.exists;
     });
-    if (entregar) {
-      SEL = null;
-      fechaDet();
-    }
     if (pedidoPix(pedido)) pedidosPixConfirmados.add(pedido.id);
-    modalPix.close();
     desenha();
     aviso(entregar ? "Pedido entregue e receita no financeiro"
       : registrado ? "Pix lançado no financeiro" : "Este Pix já está no financeiro");
   } catch (erro) {
-    $("#pixErro").textContent = erro.code === "permission-denied" ? "A conta conectada não tem permissão para lançar receitas."
-      : erro.code ? "Não foi possível conferir ou gravar. Tente novamente." : erro.message;
+    const mensagem = erro.code === "permission-denied" ? "A conta conectada não tem permissão para lançar receitas."
+      : erro.code ? "Falha ao salvar. Tente novamente." : erro.message;
+    aviso(`Pedido #${pedido.num}: ${mensagem}`, 6500);
   } finally {
-    enviandoPix = false;
-    botao.disabled = false;
+    pedidosSalvando.delete(pedido.id);
   }
-});
+}
 
-modalPix.addEventListener("cancel", evento => {
-  if (enviandoPix) evento.preventDefault();
-});
-$("#fecharPix").onclick = () => { if (!enviandoPix) modalPix.close(); };
+$("#fecharPix").onclick = () => modalPix.close();
 
 function card(p){ const m=min(p), nx=proximo(p);
   return `<div class="cd${p.status==="recebido"?" novo":""}${SEL===p.id?" sel":""}" data-sel="${p.id}" role="button" tabindex="0">
@@ -693,7 +686,7 @@ function desenhaItens(){ const q=nk($("#iBusca").value), grupos={}, ordem=[];
   contaEsg();
   $("#iLista").innerHTML=ordem.map(c=>{ const nOff=grupos[c].filter(i=>OFFP[i.key]).length; return `<div class="grp"><h3>${esc(c)}<small>${nOff?nOff+" esgotado(s)":"tudo disponível"}</small></h3>${grupos[c].map(i=>{ const off=!!OFFP[i.key];
     return `<div class="ir${off||!i.planilha?" off":""}"><div class="nm"><b>${esc(i.nome)}</b><small>${esc(i.cat===AC_CAT?i.preco:(i.preco?("R$ "+i.preco):""))}</small></div>${!i.planilha?`<button class="sw pl" disabled>Desativado na planilha</button>`:`<button class="sw ${off?"off":"on"}" data-tg="${esc(i.key)}">${off?"Esgotado":"Disponível"}</button>`}</div>`; }).join("")}</div>`; }).join("")||`<div class="vazio">Nenhum item encontrado.</div>`; }
-function aviso(t){ const s=$("#salvo"); s.textContent=t; s.classList.add("on"); clearTimeout(s._t); s._t=setTimeout(()=>s.classList.remove("on"),2000); }
+function aviso(t, duracao = 2000){ const s=$("#salvo"); s.textContent=t; s.classList.add("on"); clearTimeout(s._t); s._t=setTimeout(()=>s.classList.remove("on"),duracao); }
 async function salvaOff(novo){ try{ await DB.salvarOff(novo); aviso("Cardápio atualizado"); }catch(e){ alert(/permission/.test((e&&e.code)||"")?"Sem permissão: o e-mail conectado não é administrador desta loja. Toque em Mais › Sair do painel e entre com o e-mail da loja.":"Não foi possível salvar. Verifique a internet."); } }
 $("#iBusca").oninput=desenhaItens;
 $("#iTudo").onclick=()=>{ if(confirm("Marcar TODOS os itens como disponíveis?")) salvaOff({}); };
@@ -815,7 +808,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest("button,[d
   if(d.pr){ const p=PED.find(x=>x.id===d.pr); p&&imprimir(p); return; }
   if(d.zap){ const p=PED.find(x=>x.id===d.zap); p&&enviaZap(p); return; }
   if(d.zc){ const p=PED.find(x=>x.id===d.zc), t=p&&String(p.cliente.tel||"").replace(/\D/g,""); if(t) window.open(`https://wa.me/55${t}?text=${encodeURIComponent(`Olá, ${p.cliente.nome}! Aqui é do Comercial D’Mãe, sobre o seu pedido #${p.num}.`)}`,"_blank"); return; }
-  if(d.st){ e.stopPropagation(); if(d.st==="entregue"&&DB.modo==="online"){ abrirPix(d.id,true); return; } if(d.st==="cancelado"&&!confirm("Cancelar este pedido? O cliente verá o pedido como cancelado.")) return;
+  if(d.st){ e.stopPropagation(); if(pedidosSalvando.has(d.id)) return; if(d.st==="entregue"&&DB.modo==="online"){ abrirPix(d.id,true); return; } if(d.st==="cancelado"&&!confirm("Cancelar este pedido? O cliente verá o pedido como cancelado.")) return;
     b.disabled=true; try{ await DB.status(d.id,d.st); if(d.st==="entregue"||d.st==="cancelado"){ SEL=null; fechaDet(); } }catch(err){ alert("Não foi possível atualizar. Verifique a internet."); b.disabled=false; } return; }
   if(d.sel){ if(VIEW==="fin") mostra("pedidos"); abreDet(d.sel); return; }
   if(b.id==="bTeste"){ const n=["Ana","Bruno","Carla","Diego"][Math.floor(Math.random()*4)], t=Date.now();
