@@ -70,8 +70,10 @@ const API = {
   },
   /* financeiro (o mesmo do financeiro.html: financeiro/comercial-dmae/registros) */
   ouvirRegistros(cb) {
-    if (ON) return FIN.onSnapshot(q => cb(q.docs.filter(d => /^[a-zA-Z0-9]{20}$/.test(d.id)).map(d => ({ ...d.data(), id: d.id }))), e => { console.warn(e); cb(null, e); });
-    if (DEMO) return dSub("fin_registros", [], cb); cb(null); return () => {};
+    /* só receitas, despesas e contas (o estoque fica na mesma coleção, mas não entra no relatório) */
+    const soFin = l => (l || []).filter(r => r && r.tipo !== "estoque");
+    if (ON) return FIN.onSnapshot(q => cb(soFin(q.docs.filter(d => /^[a-zA-Z0-9]{20}$/.test(d.id)).map(d => ({ ...d.data(), id: d.id })))), e => { console.warn(e); cb(null, e); });
+    if (DEMO) return dSub("fin_registros", [], l => cb(soFin(l))); cb(null); return () => {};
   },
   async pedidos(a, b) {
     let l;
@@ -210,7 +212,7 @@ $(".mn").insertAdjacentHTML("beforeend", `
   <div class="gerr" id="gbErr"></div>
 </section>
 <section id="gFin" class="vw gv">
-  <div class="inf">As <b>vendas entram sozinhas</b> no financeiro quando o pedido é concluído no painel (entregue, retirado ou mesa liberada), separadas pela forma de pagamento. Aqui você lança o resto: compras, gás, salários, aluguel e contas.</div>
+  <div class="inf">As <b>vendas entram sozinhas</b> no financeiro quando o pedido é concluído no painel (entregue, retirado ou mesa liberada), separadas pela forma de pagamento. Aqui você lança o resto (compras, gás, salários, aluguel e contas), controla o <b>estoque</b>, vê o ranking dos <b>mais vendidos</b> e a <b>carteira de cada funcionário</b>.</div>
   <iframe id="gfFrame" title="Financeiro"></iframe>
 </section>
 <section id="gCont" class="vw gv">
