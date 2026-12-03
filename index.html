@@ -319,6 +319,7 @@ select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradi
     <button class="geo" id="geoB" type="button">📍 Enviar minha localização</button><div id="geoI">Ajuda o entregador a chegar mais rápido.</div><div class="notice" id="rotaN">⏰ Faça seu pedido antecipado! Primeira rota de entrega a partir das 10:50.</div></div>
   <div class="blk"><h4>Pagamento</h4><div class="chips" id="pag"><button class="ck" data-v="Pix">Pix</button><button class="ck" data-v="Débito">Cartão de débito</button><button class="ck" data-v="Crédito">Cartão de crédito</button><button class="ck" data-v="Dinheiro">Dinheiro</button></div>
     <div class="notice" style="margin-top:10px">💳 <b>Pagamento no cartão:</b> é cobrada uma pequena taxa da maquininha — <b>débito +<span class="tdb">2</span>%</b> e <b>crédito +<span class="tcr">5</span>%</b>.</div>
+    <div id="pixB" hidden style="margin-top:10px"><div class="notice" style="line-height:1.5">💠 <b>Pague com Pix</b><br>Chave Pix (celular): <b style="font-size:17px;letter-spacing:.3px;user-select:all">(92) 99227-0395</b><br>Moranil Santos De Oliveira Junior · Nubank<div style="margin-top:10px"><button type="button" class="ck" id="pixCp">📋 Copiar chave Pix</button></div><div id="pixMsg" hidden style="margin-top:8px;font-weight:700;color:#1a7f37">✅ Chave Pix copiada! É só colar no app do seu banco.</div><div style="margin-top:8px">Faça o Pix do <b>valor total</b> e depois <b>envie o comprovante do Pix no nosso WhatsApp</b> — assim seu pedido já fica como <b>pago</b>.</div></div></div>
     <div id="trB" hidden><label class="lbl" for="troco">Troco para quanto?</label><input class="inp" id="troco" inputmode="decimal" placeholder="Ex.: 100,00"></div></div>
   <div class="blk"><h4>Observações</h4><textarea class="inp" id="obs" rows="2" placeholder="Ex.: sem cebola, carne bem passada"></textarea></div>
   <div class="sum"><div><span>Subtotal</span><span id="sS"></span></div><div id="sT"><span id="sTl">Entrega</span><span id="sTv">escolha o local</span></div><div id="sF" style="display:none"><span id="sFl"></span><span id="sFv"></span></div><div class="tot"><span>Total</span><span id="sTo"></span></div></div>
@@ -642,6 +643,9 @@ $("#addB").onclick=()=>{ if(!ABERTO) return; let item;
   hide(); upd(); const tt=$("#toast"); tt.classList.add("show"); setTimeout(()=>tt.classList.remove("show"),1600); const b=$("#openC"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); };
 
 /* ======================= carrinho ======================= */
+/* Chave Pix: aparece e já é copiada quando o cliente escolhe Pix */
+const PIX={chave:"+5592992270395",nome:"Moranil Santos De Oliveira Junior",banco:"Nubank"};
+async function copiarPix(){ let ok=false; try{ await navigator.clipboard.writeText(PIX.chave); ok=true; }catch(_){ const i=document.createElement("textarea"); i.value=PIX.chave; i.setAttribute("readonly",""); i.style.position="fixed"; i.style.opacity="0"; document.body.appendChild(i); i.select(); try{ ok=document.execCommand("copy"); }catch(__){} i.remove(); } const m=$("#pixMsg"); if(m){ m.hidden=false; m.textContent=ok?"✅ Chave Pix copiada! É só colar no app do seu banco.":"Toque e segure na chave acima para copiar."; } const b=$("#pixCp"); if(b&&ok){ b.textContent="✅ Chave copiada!"; b.classList.add("on"); clearTimeout(copiarPix.t); copiarPix.t=setTimeout(()=>{ b.textContent="📋 Copiar chave Pix"; b.classList.remove("on"); },2500); } return ok; }
 let MODO=lsG("dmae2_modo")||"entrega",PAG=lsG("dmae2_pag")||"",EDITP=null,EDIT=false,GEO=null,PF=lsG("dmae2_perfil")||{};
 /* ---- 🍽️ pedido pela mesa (QR Code da mesa abre index.html?mesa=5) ---- */
 const MESA=(()=>{ const s=String(new URLSearchParams(location.search).get("mesa")||"").trim().replace(/^mesa\s*/i,""); return /^\d{1,3}$/.test(s)?String(+s):""; })();
@@ -681,7 +685,7 @@ function drawLoc(){ $$("[data-tipo]").forEach(b=>b.classList.toggle("on",b.datas
   $("#bxBA").style.display=$("#bxBA").nextElementSibling.style.display=LOC&&LOC.c?"":"none"; }
 const pfOk=()=>PF.nome&&PF.tel&&(MODO!=="entrega"||(PF.loc&&LOC_MAP[PF.loc]&&(LOC_MAP[PF.loc].c?PF.bloco&&PF.apto:PF.end)));
 function drawC(){ $$(".tdb").forEach(e=>e.textContent=String(TAXA_CARTAO["Débito"]).replace(".",",")); $$(".tcr").forEach(e=>e.textContent=String(TAXA_CARTAO["Crédito"]).replace(".",",")); $$("#modo .ck").forEach(b=>b.classList.toggle("on",b.dataset.v===MODO)); { const mb=$("#modo").closest(".blk"); if(mb&&!EDITP) mb.style.display=MODO==="mesa"?"none":""; } $$("#pag .ck").forEach(b=>b.classList.toggle("on",b.dataset.v===PAG));
-  $("#trB").hidden=PAG!=="Dinheiro"; const r=pfOk()&&!EDIT; $("#pfF").style.display=r?"none":""; $("#endB").style.display=MODO==="entrega"?"":"none";
+  $("#pixB").hidden=PAG!=="Pix"; $("#trB").hidden=PAG!=="Dinheiro"; const r=pfOk()&&!EDIT; $("#pfF").style.display=r?"none":""; $("#endB").style.display=MODO==="entrega"?"":"none";
   $("#geoB").style.display=$("#geoI").style.display=$("#rotaN").style.display=MODO==="entrega"?"":"none"; $("#pfT").textContent=MODO==="entrega"?"Dados para entrega":"Seus dados";
   $("#pfR").innerHTML=r?`<div class="card">Olá, <b>${esc(PF.nome)}</b>! 👋<br>📱 ${esc(PF.tel)}${MODO==="entrega"&&LOC?`<br>📍 ${esc(nomeLoc(LOC))}${LOC.c?` · Bloco ${esc(PF.bloco)} · Apto ${esc(PF.apto)}`:` — ${esc(PF.end)}`}${PF.ref?`<br>Ref.: ${esc(PF.ref)}`:""}<br>🛵 Taxa de entrega: <b>${brl(LOC.t)}</b>`:""}</div><button class="lnk" id="edit">Alterar meus dados</button>`:"";
   if(!r) [["Nome","nome"],["Tel","tel"],["End","end"],["Ref","ref"],["Bloco","bloco"],["Apto","apto"]].forEach(([a,b])=>{ const el=$("#p"+a); if(!el.value) el.value=PF[b]||""; }); drawLoc(); upd(); }
@@ -859,7 +863,8 @@ $("#endB").onclick=e=>{ const t=e.target.closest("[data-tipo]"),b=e.target.close
   if(b){ LOC=LOC_MAP[b.dataset.loc]; $("#conds").classList.remove("err"); drawLoc(); upd(); setTimeout(()=>$("#pBloco").focus(),50); } };
 $("#pBai").onchange=e=>{ LOC=LOC_MAP[e.target.value]||null; e.target.classList.remove("err"); upd(); };
 $("#modo").onclick=e=>{ const b=e.target.closest(".ck"); if(b){ MODO=b.dataset.v; drawC(); } };
-$("#pag").onclick=e=>{ const b=e.target.closest(".ck"); if(b){ PAG=b.dataset.v; drawC(); } };
+$("#pag").onclick=e=>{ const b=e.target.closest(".ck"); if(b){ PAG=b.dataset.v; drawC(); if(PAG==="Pix") copiarPix(); } };
+$("#pixCp").onclick=()=>copiarPix();
 </script>
 </body>
 </html>
