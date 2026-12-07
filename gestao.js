@@ -196,12 +196,12 @@ document.head.appendChild(css);
 /* ---------- menu e telas ---------- */
 /* ordem: … Motoboys · Editar cardápio · Bairros e taxas · Impressora · Financeiro · Contador / IR */
 $("#bImp").insertAdjacentHTML("beforebegin",
-  `<button class="vbtn" id="gbCard">🍽️ Editar cardápio</button><button class="vbtn" id="gbBair">🛵 Bairros e taxas</button>`);
+  `<button class="vbtn" id="gbCard">🍽️ Editar cardápio</button><button id="gbPag">💳 Pagamento e Pix</button><button class="vbtn" id="gbBair">🛵 Bairros e taxas</button>`);
 $("#bImp").insertAdjacentHTML("afterend",
   `<button class="vbtn" id="gbFin">💰 Financeiro</button><button class="vbtn" id="gbCont">📑 Contador / IR</button>`);
 $(".mn").insertAdjacentHTML("beforeend", `
 <section id="gCard" class="vw gv">
-  <div class="ih"><input id="gcBusca" placeholder="🔎 Buscar prato ou bebida"><button class="tb" id="gcNovo">➕ Novo prato</button><button class="tb" id="gcBeb">🥤 Bebidas</button><button class="tb" id="gcSob">🍮 Sobremesas</button><button class="tb" id="gcExt">🍚 Acompanhamentos e extras</button><button class="tb" id="gcLoja">🏪 Dados da loja</button><a class="tb" href="index.html" target="_blank" style="text-decoration:none">👀 Ver cardápio</a></div>
+  <div class="ih"><input id="gcBusca" placeholder="🔎 Buscar prato ou bebida"><button class="tb" id="gcNovo">➕ Novo prato</button><button class="tb" id="gcPromo" style="background:#b91c1c;color:#fff;border-color:#b91c1c">🔥 Promoções do dia</button><button class="tb" id="gcBeb">🥤 Bebidas</button><button class="tb" id="gcSob">🍮 Sobremesas</button><button class="tb" id="gcExt">🍚 Acompanhamentos e extras</button><button class="tb" id="gcPag">💳 Pagamento e Pix</button><button class="tb" id="gcLoja">🏪 Dados da loja</button><a class="tb" href="index.html" target="_blank" style="text-decoration:none">👀 Ver cardápio</a></div>
   <div class="inf">Toque em <b>✏️ Editar</b> para mudar nome, descrição, preço ou <b>foto</b>. Ao salvar, o cardápio dos clientes muda na hora, em todos os celulares. <b>Ocultar</b> tira o prato do cardápio até você mostrar de novo. Para esgotar só por hoje, use <b>Itens do dia</b>.</div>
   <div id="gcLista"><div class="vazio">Carregando cardápio…</div></div>
 </section>
@@ -240,7 +240,7 @@ $("#gMdl").addEventListener("click", e => { if (e.target.id === "gMdl" || e.targ
    CARDÁPIO (o cardápio inteiro agora é do painel; a planilha foi desligada)
    ===================================================================== */
 let M = null, SALVO = false, BASE = null, IMGS = {}, FT = {}, PRONTO = false, baseP = null;
-const SEC = [["dia", "Pratos do dia"], ["esp", "Especiais"], ["fds", "Fim de semana"]];
+const SEC = [["promo", "🔥 Promoções do dia"], ["dia", "Pratos do dia"], ["esp", "Especiais"], ["fds", "Fim de semana"]];
 const secNome = s => (SEC.find(x => x[0] === s) || [, s])[1];
 const naoPronto = () => { if (PRONTO) return false; alert("Aguarde um instante: o cardápio ainda está carregando. Se demorar, confira a internet e recarregue a página."); return true; };
 
@@ -304,7 +304,7 @@ function desenhaCard() {
     const l = (M.pratos || []).map((p, i) => ({ p, i })).filter(x => x.p.s === s && (ok(x.p.n) || ok(x.p.d)));
     if (!l.length && q) return "";
     return `<div class="grp"><h3>${esc(tit)}<small>${l.length} prato(s)</small></h3>${l.map(({ p, i }) => `<div class="gir${p.oculto ? " off" : ""}">${fotoHtml(p.img, "ft")}<div class="nm"><b>${esc(p.n)}${p.oculto ? `<span class="gtag oc">oculto</span>` : ""}${p.tag ? `<span class="gtag">${esc(p.tag)}</span>` : ""}</b><small>${esc(precoTxt(p))}${p.d ? " · " + esc(p.d) : ""}</small></div>
-      <div class="gbt"><button class="gx" data-gpe="${i}">✏️ Editar</button><button class="gx" data-gpo="${i}">${p.oculto ? "👁️ Mostrar" : "🙈 Ocultar"}</button></div></div>`).join("") || `<div class="gir"><div class="nm"><small>Nenhum prato aqui. Toque em ➕ Novo prato.</small></div></div>`}</div>`;
+      <div class="gbt"><button class="gx" data-gpe="${i}">✏️ Editar</button><button class="gx" data-gpo="${i}">${p.oculto ? "👁️ Mostrar" : "🙈 Ocultar"}</button></div></div>`).join("") || `<div class="gir"><div class="nm"><small>${s === "promo" ? "Nenhuma promoção no cardápio agora. Cadastre uma e ela aparece no topo do cardápio, com a faixa vermelha PROMOÇÃO DO DIA." : "Nenhum prato aqui. Toque em ➕ Novo prato."}</small></div>${s === "promo" ? `<div class="gbt"><button class="gx" id="gcPromo2">➕ Nova promoção</button></div>` : ""}</div>`}${s === "promo" && l.length ? `<div class="gir"><div class="nm"><small>Quando a promoção acabar, toque em 🙈 Ocultar (para usar de novo outro dia) ou entre em ✏️ Editar › 🗑️ Excluir.</small></div><div class="gbt"><button class="gx" id="gcPromo3">➕ Nova promoção</button></div></div>` : ""}</div>`;
   }).join("");
   const grpTxt = (gs, K, tit, bt) => { const its = (gs || []).flatMap(([g, l]) => (l || []).map(x => ({ g, x }))).filter(({ g, x }) => ok(x[0]) || ok(g)); if (!its.length && q) return "";
     return `<div class="grp"><h3>${tit}<small>${its.length} item(ns)</small></h3><div class="gsum">${its.map(({ x }) => `<span>${esc(x[0])} · ${R(x[1])}${x[2] && x[2].length ? " · " + esc(x[2].join(", ")) : ""}</span>`).join("") || "Nenhum item."}</div><div class="gir"><div class="nm"><small>Grupos: ${esc((gs || []).map(g => g[0]).join(" · ") || "—")}</small></div><div class="gbt"><button class="gx" id="${bt}">✏️ Editar ${tit.toLowerCase().replace(/^\W+/, "")}</button></div></div></div>`; };
@@ -332,22 +332,23 @@ function reduzFoto(file) {
 
 /* ---------- formulário de prato ---------- */
 let FP = null;
-function formPrato(i) {
+function formPrato(i, s0) {
   if (naoPronto()) return;
-  const p = i >= 0 ? clone(M.pratos[i]) : { s: "dia", n: "", d: "", p: "", img: "" };
+  const p = i >= 0 ? clone(M.pratos[i]) : { s: s0 || "dia", n: "", d: "", p: "", img: "" };
   FP = { i, p, fotoNova: "", removeFoto: false, modo: Array.isArray(p.tam) && p.tam.length ? "tam" : "un", tam: Array.isArray(p.tam) && p.tam.length ? p.tam.map(t => [t[0], t[1], t[2] || ""]) : [["", "", ""], ["", "", ""]] };
   desenhaFP();
 }
 function leFP() {
   if (!$("#gpN")) return; const p = FP.p;
-  p.s = $("#gpS").value; p.n = $("#gpN").value; p.d = $("#gpD").value; p.tag = $("#gpT") ? $("#gpT").value : (p.tag || "");
+  p.s = $("#gpS").value; p.n = $("#gpN").value; p.d = $("#gpD").value; p.tag = $("#gpT") ? $("#gpT").value : (p.tag || ""); if ($("#gpDe")) p.de = $("#gpDe").value;
   if (FP.modo === "un") p.p = $("#gpP").value; else FP.tam = $$("#gpTam .grw").map(r => [r.querySelector(".t1").value, r.querySelector(".t2").value, r.querySelector(".x3").value]);
   const a = $("#gpA").value; if (p.s === "dia") { p.extra = a; } else { p.fixo = a; }
   if ($("#gpO")) p.opc = +$("#gpO").value;
 }
 function desenhaFP() {
   const p = FP.p, src = FP.fotoNova || (!FP.removeFoto && fotoSrc(p.img)) || "", dia = p.s === "dia";
-  abreM(FP.i >= 0 ? "Editar prato" : "Novo prato", `
+  abreM(p.s === "promo" ? (FP.i >= 0 ? "🔥 Editar promoção" : "🔥 Nova promoção do dia") : FP.i >= 0 ? "Editar prato" : "Novo prato", `
+    ${p.s === "promo" ? `<div class="gdica" style="margin:0 0 10px;border-color:#e11d2a">🔥 A promoção aparece <b>no topo do cardápio</b>, em destaque, com a faixa vermelha <b>PROMOÇÃO DO DIA</b>. O cliente pede igual a um prato normal.</div>` : ""}
     <div class="gfoto">${src ? `<img class="pv" src="${esc(src)}" alt="">` : `<span class="pv">🍽️</span>`}
       <div class="bt"><label class="tb" style="cursor:pointer">📷 ${src ? "Trocar foto" : "Colocar foto"}<input type="file" accept="image/*" id="gfFile" hidden></label>${src ? `<button class="tb" id="gfRm">🗑️ Remover foto</button>` : ""}<small>Pode tirar a foto na hora com o celular. Ela é reduzida sozinha.</small></div></div>
     <label for="gpS">Onde aparece no cardápio</label><select id="gpS">${SEC.map(([s, t]) => `<option value="${s}"${s === p.s ? " selected" : ""}>${t}${s === "fds" ? " (sábado, domingo e feriados)" : ""}</option>`).join("")}</select>
@@ -357,6 +358,7 @@ function desenhaFP() {
     <label>Preço</label><div class="gseg"><button type="button" data-pm="un" class="${FP.modo === "un" ? "on" : ""}">Preço único</button><button type="button" data-pm="tam" class="${FP.modo === "tam" ? "on" : ""}">Vários tamanhos</button></div>
     ${FP.modo === "un" ? `<div style="margin-top:8px;max-width:180px"><input id="gpP" inputmode="decimal" value="${p.p || p.p === 0 ? esc(typeof p.p === "number" ? R2(p.p) : p.p) : ""}" placeholder="0,00"></div>`
       : `<div id="gpTam" style="margin-top:8px">${FP.tam.map((t, k) => `<div class="grw t3"><input class="t1" value="${esc(t[0])}" placeholder="Tamanho (ex.: Serve 1 pessoa)"><input class="t2" inputmode="decimal" value="${t[1] === "" ? "" : esc(typeof t[1] === "number" ? R2(t[1]) : t[1])}" placeholder="0,00"><input class="x3" value="${esc(t[2] || "")}" placeholder="Acompanha só neste tamanho (opcional)"><button type="button" class="gx rm" data-gtr="${k}" aria-label="Tirar tamanho">✕</button></div>`).join("")}</div><button type="button" class="gx" id="gpMaisT">➕ Outro tamanho</button>`}
+    ${p.s === "promo" ? `<label for="gpDe">Preço normal, sem a promoção <em style="font-weight:600">(opcional · aparece riscado: "De R$ 30,00 por…")</em></label><div style="max-width:180px"><input id="gpDe" inputmode="decimal" value="${p.de || p.de === 0 ? esc(typeof p.de === "number" ? R2(p.de) : p.de) : ""}" placeholder="0,00"></div>` : ""}
     <label for="gpA">${dia ? "Vem junto no prato <em style='font-weight:600'>(opcional · ex.: Limão, Farofa)</em>" : "Acompanha <em style='font-weight:600'>(separe por vírgula · ex.: Arroz, Feijão, Farofa)</em>"}</label><input id="gpA" value="${esc(dia ? (p.extra || "") : (p.fixo || ""))}">
     ${dia ? `<div class="gdica">Os pratos do dia já vêm com a escolha de <b>Opção 1 ou 2</b> e até <b>2 opcionais</b> (edite em 🍚 Acompanhamentos e extras).</div>`
       : `<label for="gpO">Opcionais que o cliente escolhe</label><select id="gpO">${[[0, "Nenhum"], [1, "Até 1 opcional"], [2, "Até 2 opcionais"]].map(([v, t]) => `<option value="${v}"${(+p.opc || 0) === v ? " selected" : ""}>${t}</option>`).join("")}</select>`}
@@ -370,6 +372,7 @@ async function salvaPrato() {
   if ((M.pratos || []).some((x, k) => k !== f.i && semAc(x.n) === semAc(n))) return err("Já existe um prato com esse nome. Use um nome diferente.");
   const novo = { s: p.s, n, d: String(p.d || "").trim(), img: p.img || "" };
   if (p.s !== "dia" && String(p.tag || "").trim()) novo.tag = String(p.tag).trim();
+  if (p.s === "promo" && String(p.de || "").trim()) { const de = num(p.de); if (!(de > 0)) return err("Confira o preço normal (ex.: 30,00) ou deixe em branco."); novo.de = de; }
   if (f.modo === "un") { const v = num(p.p); if (!(v > 0)) return err("Confira o preço (ex.: 25,00)."); novo.p = v; }
   else {
     const t = f.tam.filter(x => String(x[0]).trim() || String(x[1]).trim()).map(x => { const r = [String(x[0]).trim(), num(x[1])]; if (String(x[2] || "").trim()) r.push(String(x[2]).trim()); return r; });
@@ -462,6 +465,38 @@ async function salvaLoja() {
   if (!(td >= 0) || !(tc >= 0) || td > 20 || tc > 20) return err("Confira as taxas da maquininha (entre 0 e 20%).");
   const m = clone(M); m.config = { ...(m.config || {}), whatsapp: z, endereco: $("#glEnd").value.trim() || (m.config || {}).endereco || "", aviso: $("#glAv").value.trim(), taxaDebito: td, taxaCredito: tc, feriado_hoje: $("#glFds").value };
   if (await salvaMenu(m, "✔ Dados da loja salvos")) fechaM();
+}
+
+/* ---------- pagamento e Pix (o que o cliente pode escolher hoje) ---------- */
+const PAGS_TODAS = [["Pix", "💠 Pix"], ["Débito", "💳 Cartão de débito"], ["Crédito", "💳 Cartão de crédito"], ["Dinheiro", "💵 Dinheiro"]];
+async function abrePag() {
+  if (naoPronto()) return; const c = M.config || {};
+  if (!c.pix && !BASE) { try { await carregaBase(); } catch (e) { } }
+  const px = c.pix || (BASE && BASE.config && BASE.config.pix) || {}, on = Array.isArray(c.pags) && c.pags.length ? c.pags : PAGS_TODAS.map(x => x[0]);
+  abreM("💳 Pagamento e Pix", `<p class="mp">Marque as formas de pagamento que o cliente pode escolher <b>hoje</b> no cardápio. O que ficar desmarcado some na hora do cardápio, em todos os celulares.</p>
+    <div style="display:grid;gap:8px">${PAGS_TODAS.map(([v, t]) => `<label class="gck" style="display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid rgba(127,127,127,.35);border-radius:12px;font-weight:800;font-size:15px;cursor:pointer"><input type="checkbox" class="gyP" value="${v}" style="width:22px;height:22px"${on.includes(v) ? " checked" : ""}> ${t}</label>`).join("")}</div>
+    <label for="gyTp" style="margin-top:16px">Tipo da chave Pix</label><select id="gyTp">${[["celular", "Celular"], ["cpf", "CPF"], ["cnpj", "CNPJ"], ["email", "E-mail"], ["aleatoria", "Chave aleatória"]].map(([v, t]) => `<option value="${v}"${(px.tipo || "celular") === v ? " selected" : ""}>${t}</option>`).join("")}</select>
+    <label for="gyCh">Chave Pix</label><input id="gyCh" value="${esc(px.chave || "")}" placeholder="Ex.: (92) 99227-0395" autocomplete="off">
+    <label for="gyNm">Nome de quem recebe</label><input id="gyNm" value="${esc(px.nome || "")}" maxlength="80">
+    <label for="gyBc">Banco</label><input id="gyBc" value="${esc(px.banco || "")}" maxlength="40" placeholder="Ex.: Nubank">
+    <div class="gdica">Quando o cliente escolhe Pix, ele vê a chave, o nome e o banco, e copia a chave com um toque. A taxa da maquininha fica em 🏪 Dados da loja. Confira bem a chave antes de salvar.</div>
+    <div class="gerr" id="gfErr"></div><div class="gfb"><button class="big" id="gySalva">💾 Salvar pagamento</button></div>`);
+}
+async function salvaPag() {
+  const err = t => { $("#gfErr").textContent = t; };
+  const pags = $$("#gMb .gyP").filter(x => x.checked).map(x => x.value);
+  if (!pags.length) return err("Deixe pelo menos uma forma de pagamento marcada.");
+  const tipo = $("#gyTp").value, ch = $("#gyCh").value.trim(), d = ch.replace(/\D/g, "");
+  if (pags.includes("Pix") && !ch) return err("Coloque a chave Pix (ou desmarque o Pix).");
+  if (ch) {
+    if (tipo === "celular" && !(d.length === 10 || d.length === 11 || ((d.length === 12 || d.length === 13) && d.startsWith("55")))) return err("Confira o celular da chave Pix: DDD + número (ex.: 92 99227-0395).");
+    if (tipo === "cpf" && d.length !== 11) return err("O CPF precisa ter 11 números.");
+    if (tipo === "cnpj" && d.length !== 14) return err("O CNPJ precisa ter 14 números.");
+    if (tipo === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ch)) return err("Confira o e-mail da chave Pix.");
+  }
+  const b = $("#gySalva"); b.disabled = true;
+  const m = clone(M); m.config = { ...(m.config || {}), pags, pix: { tipo, chave: ch, nome: $("#gyNm").value.trim(), banco: $("#gyBc").value.trim() } };
+  if (await salvaMenu(m, "✔ Pagamento salvo: o cardápio dos clientes já mudou")) fechaM(); else b.disabled = false;
 }
 
 /* =====================================================================
@@ -598,6 +633,9 @@ document.addEventListener("click", e => {
   if (d.biadd != null && BF) { leBF(); BF[+d.biadd].l.push(["", ""]); desenhaBF(); const r = $$("#gbLista .gpz")[+d.biadd]; const l = r && r.querySelectorAll(".t1"); l && l.length && l[l.length - 1].focus(); return; }
   switch (b.id) {
     case "gcNovo": formPrato(-1); return;
+    case "gcPromo": case "gcPromo2": case "gcPromo3": formPrato(-1, "promo"); return;
+    case "gbPag": case "gcPag": abrePag(); return;
+    case "gySalva": salvaPag(); return;
     case "gcBeb": case "gcBeb2": abreGrupos("bebidas"); return;
     case "gcSob": case "gcSob2": abreGrupos("sobremesas"); return;
     case "gcExt": case "gcExt2": abreExtras(); return;

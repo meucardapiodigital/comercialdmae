@@ -109,6 +109,14 @@ nav.cats{position:sticky;top:0;z-index:20;margin-top:18px;padding:10px 0;backgro
 .big .tt p{font-size:13px;color:#ead8bf;margin-top:4px}
 .big .bt{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 16px;gap:10px}
 .big .tag{position:absolute;top:12px;left:12px;z-index:2;background:var(--red2);color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:6px 11px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.big.promo{border:2px solid #e11d2a;box-shadow:0 0 0 4px rgba(225,29,42,.18),0 18px 36px rgba(0,0,0,.55)}
+.big.promo .faixa{position:absolute;top:0;left:0;right:0;z-index:3;background:linear-gradient(90deg,#a3111b,#e11d2a 50%,#a3111b);color:#fff;text-align:center;font-weight:900;font-size:13px;letter-spacing:.16em;text-transform:uppercase;padding:9px 10px;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.big.promo .tag{top:48px}
+.big.promo .go{background:#e11d2a;color:#fff}
+.big .de{display:block;font-size:12.5px;color:var(--muted);font-weight:600}
+.big .de s{color:#ff9a9a}
+.chip.promo{border-color:#e11d2a;color:#ff8a8a}.chip.promo.on{background:#e11d2a;border-color:#e11d2a;color:#fff}
+#s-promo .sh h2{color:#ff6b6b}
 .big.lock .im img{filter:grayscale(.9) brightness(.6)}
 .big.lock .go{background:#3a2a20;color:var(--muted);box-shadow:none}
 
@@ -281,8 +289,9 @@ select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradi
 <script>document.querySelectorAll("img.lg").forEach(i=>i.src=LG);document.querySelectorAll("img.flimg").forEach(i=>i.src=FL);</script>
 <main class="wrap">
   <nav class="cats"><div class="crow" id="cats">
-    <button class="chip on" data-go="s-dia">Pratos do dia</button><button class="chip" data-go="s-esp">Especiais</button><button class="chip" data-go="s-fds">Fim de semana</button>
+    <button class="chip promo" data-go="s-promo" id="chPromo" style="display:none">🔥 Promoções do dia</button><button class="chip on" data-go="s-dia">Pratos do dia</button><button class="chip" data-go="s-esp">Especiais</button><button class="chip" data-go="s-fds">Fim de semana</button>
     <button class="chip" data-go="s-beb">Bebidas</button><button class="chip" data-go="s-sob">Sobremesas</button></div></nav>
+  <section class="sec" id="s-promo" style="display:none"><div class="sh reveal"><small>Só hoje</small><h2>Promoções do Dia</h2><div class="orn"><i></i></div><p>Aproveite enquanto durar!</p></div><div id="lPromo"></div></section>
   <section class="sec" id="s-dia"><div class="sh reveal"><small>Feito na hora</small><h2>Pratos do Dia</h2><div class="orn"><i></i></div><p>Acompanha arroz, feijão e macarrão + até 2 opcionais à sua escolha</p></div><div id="lDia"></div></section>
   <section class="sec" id="s-esp"><div class="sh reveal"><small>Da casa</small><h2>Especiais</h2><div class="orn"><i></i></div></div><div id="lEsp"></div></section>
   <section class="sec" id="s-fds"><div class="sh reveal"><small>Sábado · Domingo · Feriados</small><h2>Fim de Semana</h2><div class="orn"><i></i></div><p id="fdsTxt"></p></div><div id="lFds"></div></section>
@@ -318,8 +327,8 @@ select.inp{appearance:none;-webkit-appearance:none;background-image:linear-gradi
       <label class="chk"><input type="checkbox" id="pSv" checked> Salvar meus dados neste celular</label></div>
     <button class="geo" id="geoB" type="button">📍 Enviar minha localização</button><div id="geoI">Ajuda o entregador a chegar mais rápido.</div><div class="notice" id="rotaN">⏰ Faça seu pedido antecipado! Primeira rota de entrega a partir das 10:50.</div></div>
   <div class="blk"><h4>Pagamento</h4><div class="chips" id="pag"><button class="ck" data-v="Pix">Pix</button><button class="ck" data-v="Débito">Cartão de débito</button><button class="ck" data-v="Crédito">Cartão de crédito</button><button class="ck" data-v="Dinheiro">Dinheiro</button></div>
-    <div class="notice" style="margin-top:10px">💳 <b>Pagamento no cartão:</b> é cobrada uma pequena taxa da maquininha — <b>débito +<span class="tdb">2</span>%</b> e <b>crédito +<span class="tcr">5</span>%</b>.</div>
-    <div id="pixB" hidden style="margin-top:10px"><div class="notice" style="line-height:1.5">💠 <b>Pague com Pix</b><br>Chave Pix (celular): <b style="font-size:17px;letter-spacing:.3px;user-select:all">(92) 99227-0395</b><br>Moranil Santos De Oliveira Junior · Nubank<div style="margin-top:10px"><button type="button" class="ck" id="pixCp">📋 Copiar chave Pix</button></div><div id="pixMsg" hidden style="margin-top:8px;font-weight:700;color:#1a7f37">✅ Chave Pix copiada! É só colar no app do seu banco.</div><div style="margin-top:8px">Faça o Pix do <b>valor total</b> e depois <b>envie o comprovante do Pix no nosso WhatsApp</b> — assim seu pedido já fica como <b>pago</b>.</div></div></div>
+    <div class="notice" id="cardN" style="margin-top:10px">💳 <b>Pagamento no cartão:</b> é cobrada uma pequena taxa da maquininha — <b>débito +<span class="tdb">2</span>%</b> e <b>crédito +<span class="tcr">5</span>%</b>.</div>
+    <div id="pixB" hidden style="margin-top:10px"><div class="notice" style="line-height:1.5">💠 <b>Pague com Pix</b><br>Chave Pix<span id="pixTp"> (celular)</span>: <b id="pixK" style="font-size:17px;letter-spacing:.3px;user-select:all;word-break:break-all">(92) 99227-0395</b><br><span id="pixN">Moranil Santos De Oliveira Junior · Nubank</span><div style="margin-top:10px"><button type="button" class="ck" id="pixCp">📋 Copiar chave Pix</button></div><div id="pixMsg" hidden style="margin-top:8px;font-weight:700;color:#1a7f37">✅ Chave Pix copiada! É só colar no app do seu banco.</div><div style="margin-top:8px">Faça o Pix do <b>valor total</b> e depois <b>envie o comprovante do Pix no nosso WhatsApp</b> — assim seu pedido já fica como <b>pago</b>.</div></div></div>
     <div id="trB" hidden><label class="lbl" for="troco">Troco para quanto?</label><input class="inp" id="troco" inputmode="decimal" placeholder="Ex.: 100,00"></div></div>
   <div class="blk"><h4>Observações</h4><textarea class="inp" id="obs" rows="2" placeholder="Ex.: sem cebola, carne bem passada"></textarea></div>
   <div class="sum"><div><span>Subtotal</span><span id="sS"></span></div><div id="sT"><span id="sTl">Entrega</span><span id="sTv">escolha o local</span></div><div id="sF" style="display:none"><span id="sFl"></span><span id="sFv"></span></div><div class="tot"><span>Total</span><span id="sTo"></span></div></div>
@@ -515,6 +524,12 @@ bigHTML=p=>`<button class="big reveal${p.lock?" lock":""}" data-open="${p.id}"><
 $("#lDia").innerHTML=PRATOS.filter(p=>p.s==="dia").map(dishHTML).join("");
 $("#lEsp").innerHTML=PRATOS.filter(p=>p.s==="esp").map(bigHTML).join("");
 $("#lFds").innerHTML=PRATOS.filter(p=>p.s==="fds").map((p,i)=>p.tam?bigHTML(p):dishHTML(p,i)).join("");
+/* promoções do dia (cadastradas no painel): ficam no topo, com a faixa vermelha */
+{ const PRM=PRATOS.filter(p=>p.s==="promo");
+  $("#lPromo").innerHTML=PRM.map(p=>`<button class="big promo reveal${p.lock?" lock":""}" data-open="${p.id}"><div class="im"><img src="${fotoDe(p.img)}" alt="${esc(p.n)}" loading="lazy" decoding="async"><div class="glow"></div><span class="faixa">🔥 Promoção do dia</span>
+  ${p.tag||p.off?`<span class="tag">${esc(p.off?"Esgotado hoje":p.tag)}</span>`:""}<div class="tt"><h3>${esc(p.n)}</h3><p>${esc(p.d||"")}</p></div></div>
+  <div class="bt"><span class="pr">${+p.de>p.min?`<span class="de">De <s>${brl(+p.de)}</s> por</span>`:""}${p.tams.length>1?"<small>a partir de</small>":""}${brl(p.min)}</span><span class="go">${p.off?"Esgotado hoje":"Quero esta →"}</span></div></button>`).join("");
+  $("#s-promo").style.display=$("#chPromo").style.display=PRM.length?"":"none"; }
 SIMPLES={}; sid=0;
 paper=(gs,K)=>gs.map(([t,its])=>[t,its.map(x=>x[2]?[x[0],x[1],x[2].filter(f=>!OFF["Sabores|"+x[0]+"|"+f])]:x).filter(x=>!OFF[K+"|"+x[0]]&&(!x[2]||x[2].length))]).filter(g=>g[1].length).map(([t,its])=>`<div class="pg"><h4>${esc(t)}</h4>${its.map(([n,pr,fl])=>{ const id="b"+(sid++); SIMPLES[id]={n,pr,fl};
   return `<button class="row lin${fl?" star":""}" data-simple="${id}" style="transition-delay:${(sid%8)*.05}s"><span>${esc(n)}${fl?`<br><small>${esc(fl.join(" · "))}</small>`:""}</span><span class="dt"></span><b>${brl(pr)}</b><span class="ad">+</span></button>`; }).join("")}</div>`).join("");
@@ -644,7 +659,19 @@ $("#addB").onclick=()=>{ if(!ABERTO) return; let item;
 
 /* ======================= carrinho ======================= */
 /* Chave Pix: aparece e já é copiada quando o cliente escolhe Pix */
-const PIX={chave:"+5592992270395",nome:"Moranil Santos De Oliveira Junior",banco:"Nubank"};
+const PIX={chave:"+5592992270395",tipo:"celular",mostra:"(92) 99227-0395",nome:"Moranil Santos De Oliveira Junior",banco:"Nubank"};
+/* formas de pagamento e chave Pix: o dono muda no painel (💳 Pagamento e Pix) */
+const PAGS_TODAS=["Pix","Débito","Crédito","Dinheiro"], PIX_TIPOS={celular:"celular",cpf:"CPF",cnpj:"CNPJ",email:"e-mail",aleatoria:"chave aleatória"};
+let PAGS=PAGS_TODAS.slice();
+function pixDe(c){ if(!c||!String(c.chave||"").trim()) return; const t=PIX_TIPOS[c.tipo]?c.tipo:"aleatoria", k=String(c.chave).trim(), d=k.replace(/\D/g,""); let ch=k, mo=k;
+  if(t==="celular"){ const n=d.replace(/^55(?=\d{10,11}$)/,""); ch="+55"+n; mo=n.length>=10?`(${n.slice(0,2)}) ${n.slice(2,-4)}-${n.slice(-4)}`:k; }
+  else if(t==="cpf"){ ch=d; mo=d.length===11?d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,"$1.$2.$3-$4"):k; }
+  else if(t==="cnpj"){ ch=d; mo=d.length===14?d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,"$1.$2.$3/$4-$5"):k; }
+  Object.assign(PIX,{tipo:t,chave:ch,mostra:mo,nome:String(c.nome||"").trim(),banco:String(c.banco||"").trim()}); }
+function pagTela(){ const ok=v=>PAGS.includes(v); $$("#pag .ck").forEach(b=>b.style.display=ok(b.dataset.v)?"":"none"); if(PAG&&!ok(PAG)) PAG="";
+  const d=ok("Débito"), c=ok("Crédito"), f=v=>String(v).replace(".",","), n=$("#cardN");
+  if(n){ n.style.display=d||c?"":"none"; n.innerHTML=`💳 <b>Pagamento no cartão:</b> é cobrada uma pequena taxa da maquininha — ${[d?`<b>débito +${f(TAXA_CARTAO["Débito"])}%</b>`:"",c?`<b>crédito +${f(TAXA_CARTAO["Crédito"])}%</b>`:""].filter(Boolean).join(" e ")}.`; }
+  const k=$("#pixK"); if(k){ k.textContent=PIX.mostra||PIX.chave; $("#pixTp").textContent=" ("+(PIX_TIPOS[PIX.tipo]||"chave")+")"; $("#pixN").textContent=[PIX.nome,PIX.banco].filter(Boolean).join(" · "); } }
 async function copiarPix(){ let ok=false; try{ await navigator.clipboard.writeText(PIX.chave); ok=true; }catch(_){ const i=document.createElement("textarea"); i.value=PIX.chave; i.setAttribute("readonly",""); i.style.position="fixed"; i.style.opacity="0"; document.body.appendChild(i); i.select(); try{ ok=document.execCommand("copy"); }catch(__){} i.remove(); } const m=$("#pixMsg"); if(m){ m.hidden=false; m.textContent=ok?"✅ Chave Pix copiada! É só colar no app do seu banco.":"Toque e segure na chave acima para copiar."; } const b=$("#pixCp"); if(b&&ok){ b.textContent="✅ Chave copiada!"; b.classList.add("on"); clearTimeout(copiarPix.t); copiarPix.t=setTimeout(()=>{ b.textContent="📋 Copiar chave Pix"; b.classList.remove("on"); },2500); } return ok; }
 let MODO=lsG("dmae2_modo")||"entrega",PAG=lsG("dmae2_pag")||"",EDITP=null,EDIT=false,GEO=null,PF=lsG("dmae2_perfil")||{};
 /* ---- 🍽️ pedido pela mesa (QR Code da mesa abre index.html?mesa=5) ---- */
@@ -685,7 +712,7 @@ function drawLoc(){ $$("[data-tipo]").forEach(b=>b.classList.toggle("on",b.datas
   $("#bxBA").style.display=$("#bxBA").nextElementSibling.style.display=LOC&&LOC.c?"":"none"; }
 const pfOk=()=>PF.nome&&PF.tel&&(MODO!=="entrega"||(PF.loc&&LOC_MAP[PF.loc]&&(LOC_MAP[PF.loc].c?PF.bloco&&PF.apto:PF.end)));
 function drawC(){ $$(".tdb").forEach(e=>e.textContent=String(TAXA_CARTAO["Débito"]).replace(".",",")); $$(".tcr").forEach(e=>e.textContent=String(TAXA_CARTAO["Crédito"]).replace(".",",")); $$("#modo .ck").forEach(b=>b.classList.toggle("on",b.dataset.v===MODO)); { const mb=$("#modo").closest(".blk"); if(mb&&!EDITP) mb.style.display=MODO==="mesa"?"none":""; } $$("#pag .ck").forEach(b=>b.classList.toggle("on",b.dataset.v===PAG));
-  $("#pixB").hidden=PAG!=="Pix"; $("#trB").hidden=PAG!=="Dinheiro"; const r=pfOk()&&!EDIT; $("#pfF").style.display=r?"none":""; $("#endB").style.display=MODO==="entrega"?"":"none";
+  pagTela(); $("#pixB").hidden=PAG!=="Pix"; $("#trB").hidden=PAG!=="Dinheiro"; const r=pfOk()&&!EDIT; $("#pfF").style.display=r?"none":""; $("#endB").style.display=MODO==="entrega"?"":"none";
   $("#geoB").style.display=$("#geoI").style.display=$("#rotaN").style.display=MODO==="entrega"?"":"none"; $("#pfT").textContent=MODO==="entrega"?"Dados para entrega":"Seus dados";
   $("#pfR").innerHTML=r?`<div class="card">Olá, <b>${esc(PF.nome)}</b>! 👋<br>📱 ${esc(PF.tel)}${MODO==="entrega"&&LOC?`<br>📍 ${esc(nomeLoc(LOC))}${LOC.c?` · Bloco ${esc(PF.bloco)} · Apto ${esc(PF.apto)}`:` — ${esc(PF.end)}`}${PF.ref?`<br>Ref.: ${esc(PF.ref)}`:""}<br>🛵 Taxa de entrega: <b>${brl(LOC.t)}</b>`:""}</div><button class="lnk" id="edit">Alterar meus dados</button>`:"";
   if(!r) [["Nome","nome"],["Tel","tel"],["End","end"],["Ref","ref"],["Bloco","bloco"],["Apto","apto"]].forEach(([a,b])=>{ const el=$("#p"+a); if(!el.value) el.value=PF[b]||""; }); drawLoc(); upd(); }
@@ -732,7 +759,7 @@ function msgZap(p,n,tr,ob){ const L=[], br=x=>brl(x).replace(/ /g," "), linha="
   if(MODO==="entrega"){ L.push("","📍 *ENDEREÇO DE ENTREGA*"); if(LOC.c) L.push(`🏢 ${nomeLoc(LOC)}`,`Bloco ${p.bloco} · Apto ${p.apto}`,"🛎️ Portaria liberada para o entregador"); else L.push(`🏠 ${p.end}`,`Bairro: ${LOC.n}`);
     if(p.ref) L.push(`🔎 Referência: ${p.ref}`); if(GEO) L.push(`🗺️ Localização: https://maps.google.com/?q=${GEO.lat},${GEO.lng}`); }
   L.push("",`💳 *PAGAMENTO:* ${PAG==="Débito"||PAG==="Crédito"?"Cartão de "+PAG.toLowerCase():PAG}${PAG==="Dinheiro"?(tr?` — troco para R$ ${tr}`:" — sem troco"):""}`);
-  if(PAG==="Pix"&&typeof PIX!=="undefined") L.push(`💠 Chave Pix: ${PIX.chave} (${PIX.nome} · ${PIX.banco})`,"📎 Vou enviar o comprovante do Pix aqui.");
+  if(PAG==="Pix"&&typeof PIX!=="undefined") L.push(`💠 Chave Pix: ${PIX.mostra||PIX.chave}${PIX.nome||PIX.banco?` (${[PIX.nome,PIX.banco].filter(Boolean).join(" · ")})`:""}`,"📎 Vou enviar o comprovante do Pix aqui.");
   if(ob) L.push("",`📝 *Observação:* ${ob}`);
   L.push(linha,n?"✅ Pedido registrado no sistema. Acompanho o preparo pelo cardápio.":"⚠️ Pedido enviado só pelo WhatsApp (o sistema estava sem conexão).");
   return L.join("\n"); }
@@ -826,7 +853,7 @@ DB.ouvirOff(o=>{ OFF=o||{}; try{ if(typeof SEL!=="undefined"&&SEL){ if(SEL.a){ c
 const limpaP=p=>{ const o={...p}; ["offPlan","off","id","tipo","fdsLock","lock","tams","min"].forEach(k=>delete o[k]); return o; };
 window.MENU_BASE=JSON.parse(JSON.stringify({ pratos:PRATOS.map(limpaP), bebidas:BEBIDAS, sobremesas:SOBREMESAS, acomp:ACOMP.map(({nome,itens,fds})=>({nome,itens,fds})),
   opcionais:OPCIONAIS, adicionais:ADICIONAIS, valorAdicional:VALOR_ADICIONAL, porcoes:PORCOES, valoresPorcao:VALORES_PORCAO, locais:LOCAIS,
-  config:{ whatsapp:CONFIG.whatsapp, endereco:CONFIG.endereco, feriado_hoje:CONFIG.feriado_hoje, aviso:"", taxaDebito:TAXA_CARTAO["Débito"], taxaCredito:TAXA_CARTAO["Crédito"] } }));
+  config:{ whatsapp:CONFIG.whatsapp, endereco:CONFIG.endereco, feriado_hoje:CONFIG.feriado_hoje, aviso:"", taxaDebito:TAXA_CARTAO["Débito"], taxaCredito:TAXA_CARTAO["Crédito"], pix:{tipo:"celular",chave:"(92) 99227-0395",nome:PIX.nome,banco:PIX.banco}, pags:PAGS_TODAS.slice() } }));
 window.MENU_IMG=IMG;
 let AVISO="";
 function aplicaMenu(m){ if(!m||typeof m!=="object") return; const A=Array.isArray;
@@ -840,6 +867,7 @@ function aplicaMenu(m){ if(!m||typeof m!=="object") return; const A=Array.isArra
   if(A(m.locais)&&m.locais.length){ LOCAIS.splice(0,LOCAIS.length,...m.locais); refazLoc(); LOC=(LOC&&LOC_MAP[LOC.n])||(PF.loc&&LOC_MAP[PF.loc])||null; if(LOC) TIPO=LOC.c?"cond":"casa"; }
   const c=m.config||{}; if(c.whatsapp) CONFIG.whatsapp=String(c.whatsapp).replace(/\D/g,""); if(c.endereco) CONFIG.endereco=c.endereco; if(c.feriado_hoje) CONFIG.feriado_hoje=c.feriado_hoje;
   if(c.taxaDebito>=0) TAXA_CARTAO["Débito"]=+c.taxaDebito; if(c.taxaCredito>=0) TAXA_CARTAO["Crédito"]=+c.taxaCredito; AVISO=c.aviso||"";
+  if(c.pix) pixDe(c.pix); PAGS=Array.isArray(c.pags)?c.pags.filter(v=>PAGS_TODAS.includes(v)):PAGS_TODAS.slice(); if(!PAGS.length) PAGS=PAGS_TODAS.slice(); pagTela();
   renderAll(); setStatus(true,AVISO); if($("#cart").classList.contains("show")) drawC(); else upd(); }
 if(!/[?&]base=1/.test(location.search)){
   EDICOES.ouvirCardapio(m=>{ try{ aplicaMenu(m); }catch(e){ console.warn(e); } });
