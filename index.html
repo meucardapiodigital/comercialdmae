@@ -503,10 +503,17 @@ const fmtTel=n=>{const d=n.slice(2);return `(${d.slice(0,2)}) ${d.slice(2,7)}-${
 /* ======================= render ======================= */
 const FOTO_PADRAO="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><radialGradient id="g" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#4a2a16"/><stop offset="1" stop-color="#160c07"/></radialGradient></defs><rect width="400" height="300" fill="url(#g)"/><text x="200" y="185" font-size="120" text-anchor="middle">🍽️</text></svg>');
 let FOTOS={};   /* fotos trocadas pelo dono no painel */
+let PROMOS=[];  /* promoções do dia: [{n:"nome de um prato do cardápio", precos:[preço da promoção em cada tamanho]}] */
+/* a promoção é uma cópia do prato do cardápio, com o preço da promoção (o preço normal aparece riscado) */
+const promoDe=x=>{ const o=PRATOS.find(p=>!p.promo&&p.s!=="promo"&&p.n===x.n); if(!o) return null;
+  const tm=o.tam||[["Prato",o.p]], pr=Array.isArray(x.precos)?x.precos:[], nt=tm.map((t,i)=>{ const r=t.slice(), v=+pr[i]; if(v>0) r[1]=v; return r; });
+  const c={...o, s:"promo", promo:true, tipo:o.tipo||(o.s==="dia"?"dia":"esp"), de:Math.min(...tm.map(t=>t[1]))};
+  if(o.tam) c.tam=nt; else c.p=nt[0][1]; ["offPlan","off","id","tams","lock","fdsLock","min"].forEach(k=>delete c[k]); return c; };
 const fotoDe=k=>FOTOS[k]||IMG[k]||(/^https:\/\//i.test(String(k||"").trim())?String(k).trim():FOTO_PADRAO);
 let SIMPLES={}, sid=0, paper, dishHTML, bigHTML;
 function renderAll(){
   calcFDS();
+  PRATOS=PRATOS.filter(p=>!p.promo).concat(PROMOS.map(promoDe).filter(Boolean));
 $("#addrT").textContent=CONFIG.endereco; $("#addr").href="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(CONFIG.endereco+", Manaus - AM");
 $("#zap").href="https://wa.me/"+CONFIG.whatsapp; $("#zapT").textContent=fmtTel(CONFIG.whatsapp);
 $("#dayP").textContent=fer?"🎉 Feriado: especiais liberados":"🔥 Fim de semana: especiais liberados"; $("#dayP").style.display=FDS?"":"none";
@@ -652,7 +659,7 @@ $("#addB").onclick=()=>{ if(!ABERTO) return; let item;
     if(uo){ const a=ACOMP.find(x=>x.id===SEL.a); det.push(`${a.nome}: ${a.itens}`); }
     if(SEL.o.length) det.push("Opcionais: "+SEL.o.join(", "));
     if(SEL.x.length) det.push(`Adicionais (+${brl(VALOR_ADICIONAL)} cada): `+SEL.x.join(", ")); Object.entries(SEL.por).forEach(([n,v])=>{ if(v) det.push(`Porção de ${n.toLowerCase()}: ${brl(v)}`); }); const ob=($("#dObs")?.value||"").trim(); if(ob) det.push("Obs.: "+ob);
-    item={n:p.n,pr:t[1]+SEL.x.length*VALOR_ADICIONAL+porTot(),det}; }
+    item={n:p.promo?p.n+" (promoção)":p.n,pr:t[1]+SEL.x.length*VALOR_ADICIONAL+porTot(),det}; }
   else { const s=CUR.s; if(s.fl&&(!s.fl.length||!s.fl.includes(SEL.f))) return; item={n:s.n,pr:s.pr,det:s.fl?["Sabor: "+SEL.f]:[]}; }
   const key=item.n+"|"+item.det.join("|"), ex=CART.find(l=>l.key===key); if(ex) ex.q+=Q; else CART.push({...item,key,q:Q});
   hide(); upd(); const tt=$("#toast"); tt.classList.add("show"); setTimeout(()=>tt.classList.remove("show"),1600); const b=$("#openC"); b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); };
@@ -858,6 +865,7 @@ window.MENU_IMG=IMG;
 let AVISO="";
 function aplicaMenu(m){ if(!m||typeof m!=="object") return; const A=Array.isArray;
   if(A(m.pratos)&&m.pratos.length) PRATOS=m.pratos.filter(p=>p&&p.n&&!p.oculto).map(limpaP);
+  PROMOS=A(m.promos)?m.promos.filter(x=>x&&x.n):[];
   if(A(m.bebidas)) BEBIDAS=m.bebidas.filter(g=>A(g)&&A(g[1])&&g[1].length);
   if(A(m.sobremesas)) SOBREMESAS=m.sobremesas.filter(g=>A(g)&&A(g[1])&&g[1].length);
   if(A(m.acomp)&&m.acomp.length) ACOMP=m.acomp.filter(a=>a&&a.nome).map((a,i)=>({id:"op"+(i+1),nome:a.nome,itens:a.itens||"",fds:!!a.fds}));
