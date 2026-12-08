@@ -632,7 +632,10 @@ const STATUS = {
   cancelado:{ t: "Cancelado",           i: "❌", d: "Fale com a gente pelo WhatsApp." }
 };
 const ETAPAS = modo => modo === "entrega" ? ["recebido","preparo","pronto","saiu","entregue"] : ["recebido","preparo","pronto","entregue"];
-const hojeISO = () => new Intl.DateTimeFormat("en-CA",{timeZone:"America/Manaus"}).format(new Date());
+/* dia do EXPEDIENTE: pedido feito até as 6h da manhã conta no dia anterior (o painel não "vira" à meia-noite) */
+const VIRADA_H = 6;
+const hojeISO = () => new Intl.DateTimeFormat("en-CA",{timeZone:"America/Manaus"}).format(new Date(Date.now() - VIRADA_H*3600e3));
+const ontemISO = () => new Intl.DateTimeFormat("en-CA",{timeZone:"America/Manaus"}).format(new Date(Date.now() - VIRADA_H*3600e3 - 864e5));
 const novoNumero = () => String(Math.floor(1000 + Math.random()*9000));
 
 const DB = (() => {
@@ -647,7 +650,11 @@ const DB = (() => {
       modo: "online",
       async criar(p) { const ref = col.doc(); await ref.set({ ...p, id: ref.id }); return ref.id; },
       ouvir(id, cb) { return col.doc(id).onSnapshot(s => cb(s.exists ? s.data() : null), () => cb(null)); },
-      ouvirHoje(cb, erro) { return col.where("dia", "==", hojeISO()).onSnapshot(q => cb(q.docs.map(d => d.data())), erro); },
+      ouvirHoje(cb, erro) { const h = hojeISO(), o = ontemISO(), L = {}, abertos = p => !["entregue", "cancelado", "aplicada", "recusada"].includes(p.status);
+        const manda = () => { if (L[h] && L[o]) cb([...L[h], ...L[o].filter(abertos)]); };
+        const u1 = col.where("dia", "==", h).onSnapshot(q => { L[h] = q.docs.map(d => d.data()); manda(); }, erro);
+        const u2 = col.where("dia", "==", o).onSnapshot(q => { L[o] = q.docs.map(d => d.data()); manda(); }, () => { L[o] = []; manda(); });
+        return () => { u1(); u2(); }; },
       status(id, st) { return col.doc(id).update({ status: st, ["hist." + st]: Date.now() }); },
       entrar(email, senha) { return FBAPP.auth().signInWithEmailAndPassword(email, senha); },
       sair() { return FBAPP.auth().signOut(); },
@@ -675,7 +682,7 @@ const DB = (() => {
     modo: "demo",
     async criar(p) { const id = "d" + Date.now().toString(36); grava([...ler(), { ...p, id }]); return id; },
     ouvir(id, cb) { return sub(() => cb(ler().find(p => p.id === id) || null)); },
-    ouvirHoje(cb) { return sub(() => cb(ler().filter(p => p.dia === hojeISO()))); },
+    ouvirHoje(cb) { return sub(() => cb(ler().filter(p => p.dia === hojeISO() || (p.dia === ontemISO() && !["entregue", "cancelado", "aplicada", "recusada"].includes(p.status))))); },
     async status(id, st) { grava(ler().map(p => p.id === id ? { ...p, status: st, hist: { ...p.hist, [st]: Date.now() } } : p)); },
     async entrar(email, senha) { if (senha !== "1234") throw new Error("Senha incorreta"); ls.setItem(K + "_login", email || "demo"); },
     async sair() { ls.removeItem(K + "_login"); },
@@ -737,11 +744,17 @@ function iniciar(){ $("#login").style.display="none"; $("#app").style.display="b
   $("#modoP").className="pill "+(DB.modo==="demo"?"demo":"on"); $("#modoP").textContent=DB.modo==="demo"?"🧪 Demonstração":"🟢 Online";
   $("#bTeste").style.display=DB.modo==="demo"?"":"none";
   if("Notification" in window&&Notification.permission==="default") try{Notification.requestPermission()}catch(e){}
-  ligaOff(); ligaLoja();
+  ligaOff(); ligaLoja(); ligaPedidos(); }
+/* escuta os pedidos do expediente. Quando o expediente vira (6h da manhã), religa sozinho — antes o painel
+   ficava preso no dia em que foi aberto e os pedidos feitos depois da meia-noite não apareciam */
+let DIA_OUVINDO="";
+function ligaPedidos(){ DIA_OUVINDO=hojeISO();
   OFF&&OFF(); OFF=DB.ouvirHoje(lista=>{ lista.forEach(p=>{ if(p.alteraDe&&!p.alteracaoDe) p.alteracaoDe=p.alteraDe; }); ALTS=lista.filter(p=>p.alteracaoDe); lista=lista.filter(p=>!p.alteracaoDe); const antes=new Set(PED.map(p=>p.id)); PED=lista.sort((a,b)=>a.criado-b.criado);
     if(PRIMEIRA){ PRIMEIRA=false; lista.forEach(p=>IMPRESSOS.add(p.id)); } else if(AUTO){ lista.filter(p=>p.status==="recebido"&&!IMPRESSOS.has(p.id)).forEach(filaImprime); }
     PED.filter(p=>!antes.has(p.id)&&p.status==="recebido"&&antes.size).forEach(p=>{ if(document.hidden&&"Notification" in window&&Notification.permission==="granted") try{ new Notification(`Novo pedido #${p.num}`,{body:`${p.cliente.nome} · ${R(p.total)}`,icon:undefined}); }catch(e){} });
     desenha(); alarmeChk(); }, ()=>semPermissao()); }
+const confereDia=()=>{ if(DIA_OUVINDO&&hojeISO()!==DIA_OUVINDO) ligaPedidos(); };
+setInterval(confereDia,60000); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) confereDia(); });
 const ERRO=e=>e&&e.code==="permission-denied"?"Esta conta não tem permissão no painel do "+NOME_LOJA+". Saia e entre com o e-mail da loja.":"Não foi possível concluir. Verifique a internet e tente de novo.";
 async function semPermissao(){ const em=(firebase.auth&&FBAPP.auth().currentUser&&FBAPP.auth().currentUser.email)||"esta conta"; try{ await DB.sair(); }catch(e){}
   $("#app").style.display="none"; $("#itens").style.display="none"; $("#toque").classList.remove("on"); $("#login").style.display=""; $("#lEmail").value="comercialdmae@gmail.com"; $("#lSenha").value="";
@@ -1198,7 +1211,7 @@ function abreDaLista(id){ const p=PED.find(x=>x.id===id); if(!p) return;
 
 /* ---- 🍽️ mesas: vermelha quando o cliente pede pelo QR Code, verde quando o balcão confirma o pagamento ---- */
 let ONTEM=[], ontemT=0, MESA_AB=null;
-const diaISO=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Manaus"}).format(new Date(t));
+const diaISO=t=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Manaus"}).format(new Date(t-VIRADA_H*3600e3));
 const horaMao=()=>+new Intl.DateTimeFormat("en-GB",{timeZone:"America/Manaus",hour:"2-digit",hour12:false}).format(new Date());
 /* a loja vira a noite (18h às 03h): depois da meia-noite as mesas abertas antes dela continuam ocupadas */
 async function carregaOntem(forca){ if($("#app").style.display!=="block") return; if(horaMao()>=12){ if(ONTEM.length){ ONTEM=[]; desenhaMesas(); } return; }
