@@ -109,6 +109,13 @@ async function lancaReceita(p) {
   if (pg.length && Math.abs(soma - p.total) < 0.02) { const g = {}; pg.forEach(x => { const k = FP_NOME[x.fp] || x.fp || "Outros"; g[k] = (g[k] || 0) + (+x.v || 0); }); partes = Object.entries(g).map(([c, v]) => ({ c, v: Math.round(v * 100) / 100 })); }
   else partes = [{ c: pagCurto(p.pag) || "Outros", v: Math.round(p.total * 100) / 100 }];
   const unico = partes.length === 1, data = p.dia || hojeISO(); let n = 0;
+  /* taxa de entrega: sai do valor da venda e entra separada, na categoria "Taxa de entrega" (a soma continua igual ao total do pedido) */
+  const taxa = p.modo === "entrega" ? Math.round(Math.min(+p.taxa || 0, p.total) * 100) / 100 : 0;
+  if (taxa > 0) {
+    const idTx = await idReceita(base + "/taxa-entrega");
+    if (!await existeReg(idTx)) { await gravaReg(idTx, { tipo: "receita", descricao: `Taxa de entrega · Pedido #${String(p.num).slice(0, 80)}`, valor: taxa, categoria: "Taxa de entrega", data }); n++; }
+    let falta = taxa; partes.sort((a, b) => b.v - a.v).forEach(x => { const t = Math.min(x.v, falta); x.v = Math.round((x.v - t) * 100) / 100; falta = Math.round((falta - t) * 100) / 100; });
+  }
   for (const x of partes) {
     if (!(x.v > 0)) continue;
     const id = unico ? idUnico : await idReceita(base + "/" + x.c);
@@ -194,21 +201,23 @@ css.textContent = `
 document.head.appendChild(css);
 
 /* ---------- menu e telas ---------- */
-/* ordem: … Motoboys · Editar cardápio · Bairros e taxas · Impressora · Financeiro · Contador / IR */
-$("#bImp").insertAdjacentHTML("beforebegin",
-  `<button class="vbtn" id="gbCard">🍽️ Editar cardápio</button><button id="gbPag">💳 Pagamento e Pix</button><button class="vbtn" id="gbBair">🛵 Bairros e taxas</button>`);
-$("#bImp").insertAdjacentHTML("afterend",
-  `<button class="vbtn" id="gbFin">💰 Financeiro</button><button class="vbtn" id="gbCont">📑 Contador / IR</button>`);
+/* os botões do menu ficam no painel.html */
 $(".mn").insertAdjacentHTML("beforeend", `
 <section id="gCard" class="vw gv">
-  <div class="ih"><input id="gcBusca" placeholder="🔎 Buscar prato ou bebida"><button class="tb" id="gcNovo">➕ Novo prato</button><button class="tb" id="gcPromo" style="background:#b91c1c;color:#fff;border-color:#b91c1c">🔥 Promoções do dia</button><button class="tb" id="gcBeb">🥤 Bebidas</button><button class="tb" id="gcSob">🍮 Sobremesas</button><button class="tb" id="gcExt">🍚 Acompanhamentos e extras</button><button class="tb" id="gcPag">💳 Pagamento e Pix</button><button class="tb" id="gcLoja">🏪 Dados da loja</button><a class="tb" href="index.html" target="_blank" style="text-decoration:none">👀 Ver cardápio</a></div>
-  <div class="inf">Toque em <b>✏️ Editar</b> para mudar nome, descrição, preço ou <b>foto</b>. Ao salvar, o cardápio dos clientes muda na hora, em todos os celulares. <b>Ocultar</b> tira o prato do cardápio até você mostrar de novo. Para esgotar só por hoje, use <b>Itens do dia</b>.</div>
+  <div class="ih"><input id="gcBusca" placeholder="Buscar prato ou bebida" aria-label="Buscar no cardápio"><button class="tb vm" id="gcNovo">Adicionar prato</button><button class="tb" id="gcItens">Itens do dia<b id="gcNi"></b></button><button class="tb" id="gcPromo">Promoções do dia</button><button class="tb" id="gcBeb">Bebidas</button><button class="tb" id="gcSob">Sobremesas</button><button class="tb" id="gcExt">Acompanhamentos e extras</button></div>
+  <div class="inf"><b>Disponível</b> ou <b>Esgotado</b> muda na hora no cardápio de todos os clientes. Em <b>Editar</b> você troca nome, descrição, preço e <b>foto</b>. <b>Ocultar</b> tira o prato do cardápio até você mostrar de novo. Para esgotar bebidas, sabores e acompanhamentos, use <b>Itens do dia</b>.</div>
   <div id="gcLista"><div class="vazio">Carregando cardápio…</div></div>
 </section>
+<section id="gLoja" class="gv">
+  <div class="lja"><button class="btb" id="gbBair"><span><b>Bairros, condomínios e taxas</b><small>Onde a loja entrega e o valor de cada lugar</small></span><em aria-hidden="true">➜</em></button>
+  <button class="btb b2" id="gcPag"><span><b>Pagamento e Pix</b><small>Formas de pagamento aceitas hoje e a chave Pix</small></span><em aria-hidden="true">➜</em></button></div>
+  <div id="glCorpo" class="gfm"><div class="vazio">Carregando…</div></div>
+</section>
 <section id="gBair" class="vw gv">
+  <div class="ih"><button class="tb" id="gbVolta">← Dados da loja</button></div>
   <div class="inf">Estes são os locais de entrega que aparecem para o cliente no cardápio, com a taxa de cada um. Cada grupo vira uma lista (ex.: <b>Condomínios</b>, <b>Bairro Lago Azul</b>). Em grupos marcados como <b>Condomínio</b>, o cliente informa bloco e apartamento. Taxa <b>0</b> = entrega grátis.</div>
   <div id="gbLista"><div class="vazio">Carregando…</div></div>
-  <div class="gfb"><button class="tb" id="gbGrupo">➕ Novo grupo</button><button class="big" id="gbSalva">💾 Salvar bairros e taxas</button></div>
+  <div class="gfb"><button class="tb" id="gbGrupo">Novo grupo</button><button class="big" id="gbSalva">Salvar bairros e taxas</button></div>
   <div class="gerr" id="gbErr"></div>
 </section>
 <section id="gFin" class="vw gv">
@@ -217,21 +226,22 @@ $(".mn").insertAdjacentHTML("beforeend", `
 </section>
 <section id="gCont" class="vw gv">
   <div class="ih"><select id="gtTipo" aria-label="Tipo de relatório"><option value="mes">Relatório do mês</option><option value="ano">Relatório do ano (imposto de renda)</option></select><input type="month" id="gtMes" aria-label="Mês"><select id="gtAno" aria-label="Ano" style="display:none"></select></div>
-  <div class="ih"><button class="tb" id="gtPdf">🖨️ Gerar PDF para o contador</button><button class="tb" id="gtCsv">📊 Baixar planilha (Excel)</button></div>
+  <div class="ih"><button class="tb" id="gtPdf">Gerar PDF para o contador</button><button class="tb" id="gtCsv">Baixar planilha (Excel)</button></div>
   <div class="inf">Escolha o mês (ou o ano, para a declaração), confira o resumo e envie o <b>PDF</b> ou a <b>planilha</b> para o seu contador. No PDF, escolha <b>Salvar como PDF</b> na janela de impressão. Os números vêm do <b>Financeiro</b> (receitas, despesas e contas) e dos <b>pedidos</b> do sistema. É um relatório gerencial: não substitui nota fiscal.</div>
   <div id="gtPrev"><div class="vazio">Carregando…</div></div>
 </section>
 <div id="gMdl" class="mdl"><div class="bx"><div class="mh"><h3 id="gMt"></h3><button class="xx" data-gx aria-label="Fechar">✕</button></div><div id="gMb" class="gfm"></div></div></div>
 <div id="gToast" role="status"></div>`);
 
-const VIEWS = { gcard: ["gCard", "gbCard", "Editar cardápio"], gbair: ["gBair", "gbBair", "Bairros e taxas"], gfin: ["gFin", "gbFin", "Financeiro"], gcont: ["gCont", "gbCont", "Contador / IR"] };
+const VIEWS = { gcard: ["gCard", "gbCard", "Editar cardápio"], gloja: ["gLoja", "gbLoja", "Dados da loja"], gbair: ["gBair", "gbLoja", "Bairros, condomínios e taxas"], gfin: ["gFin", "gbFin", "Financeiro"], gcont: ["gCont", "gbCont", "Contador / IR"] };
 const M0 = mostra;
 mostra = function (v) {
   const g = VIEWS[v]; M0(g ? "__g" : v);
-  Object.entries(VIEWS).forEach(([k, [s, b]]) => { $("#" + s).style.display = k === v ? "block" : "none"; $("#" + b).classList.toggle("on", k === v); });
+  Object.entries(VIEWS).forEach(([k, [s]]) => { $("#" + s).style.display = k === v ? "block" : "none"; });
+  ["gbCard", "gbLoja", "gbFin", "gbCont"].forEach(b => $("#" + b).classList.toggle("on", !!g && g[1] === b));
   if (g) { VIEW = v; $("#vt").textContent = g[2]; ABRE[v](); }
 };
-Object.entries(VIEWS).forEach(([k, [, b]]) => { $("#" + b).onclick = () => mostra(VIEW === k ? "pedidos" : k); });
+[["gbCard", "gcard"], ["gbLoja", "gloja"], ["gbBair", "gbair"], ["gbVolta", "gloja"], ["gbFin", "gfin"], ["gbCont", "gcont"], ["gcItens", "itens"]].forEach(([b, v]) => { $("#" + b).onclick = () => mostra(v); });
 const abreM = (t, h) => { $("#gMt").textContent = t; $("#gMb").innerHTML = h; $("#gMdl").classList.add("on"); $("#gMdl .bx").scrollTop = 0; };
 const fechaM = () => $("#gMdl").classList.remove("on");
 $("#gMdl").addEventListener("click", e => { if (e.target.id === "gMdl" || e.target.closest("[data-gx]")) fechaM(); });
@@ -259,7 +269,7 @@ function carregaBase() {
   baseP.catch(() => { baseP = null; });
   return baseP;
 }
-function usaMenu(m, salvo) { M = m; SALVO = salvo; PRONTO = true; montaCatalogo(); if (VIEW === "gcard") desenhaCard(); if (VIEW === "gbair") abreBair(true); }
+function usaMenu(m, salvo) { M = m; SALVO = salvo; PRONTO = true; montaCatalogo(); if (VIEW === "gcard") desenhaCard(); if (VIEW === "gbair") abreBair(true); if (VIEW === "gloja" && !(document.activeElement && document.activeElement.closest("#glCorpo"))) abreLoja(); }
 API.ouvirCardapio(m => {
   if (m && Array.isArray(m.pratos) && m.pratos.length) { usaMenu(m, true); return; }
   if (SALVO && M) return; /* cache antigo: ignora */
@@ -288,6 +298,7 @@ function montaCatalogo() {
   (M.porcoes || []).forEach(x => L.push({ cat: "Porções extras", nome: x[0], preco: "", key: "Porcoes|" + x[0], planilha: true, venda: false }));
   CATALOGO.itens.splice(0, CATALOGO.itens.length, ...L);
   if (typeof CAT !== "undefined" && (CAT.length || VIEW === "itens")) { CAT = CATALOGO.itens; if (VIEW === "itens") desenhaItens(); }
+  if (typeof desenhaRes === "function") desenhaRes();
 }
 async function salvaMenu(novo, msg) {
   if (naoPronto()) return false;
@@ -297,6 +308,8 @@ async function salvaMenu(novo, msg) {
 
 /* ---------- lista do cardápio ---------- */
 async function abreCard() { if (!M) $("#gcLista").innerHTML = `<div class="vazio">Carregando cardápio…</div>`; carregaBase().then(() => { if (VIEW === "gcard") desenhaCard(); }).catch(() => {}); desenhaCard(); }
+const bDisp = key => { const off = !!OFFP[key]; return `<button class="dsp${off ? "" : " lig"}" data-tg="${esc(key)}" aria-pressed="${!off}"><u class="chv"><s></s></u>${off ? "Esgotado" : "Disponível"}</button>`; };
+window.redesenhaCard = () => { const n = Object.keys(OFFP).filter(k => OFFP[k]).length; $("#gcNi").textContent = n ? n + (n > 1 ? " esgotados" : " esgotado") : ""; if (VIEW === "gcard") desenhaCard(); };
 function desenhaCard() {
   if (!M) return;
   const q = semAc($("#gcBusca").value.trim()), ok = t => !q || semAc(t).includes(q);
@@ -304,12 +317,12 @@ function desenhaCard() {
     const l = (M.pratos || []).map((p, i) => ({ p, i })).filter(x => x.p.s === s && (ok(x.p.n) || ok(x.p.d)));
     if (!l.length && q) return "";
     return `<div class="grp"><h3>${esc(tit)}<small>${l.length} prato(s)</small></h3>${l.map(({ p, i }) => `<div class="gir${p.oculto ? " off" : ""}">${fotoHtml(p.img, "ft")}<div class="nm"><b>${esc(p.n)}${p.oculto ? `<span class="gtag oc">oculto</span>` : ""}${p.tag ? `<span class="gtag">${esc(p.tag)}</span>` : ""}</b><small>${esc(precoTxt(p))}${p.d ? " · " + esc(p.d) : ""}</small></div>
-      <div class="gbt"><button class="gx" data-gpe="${i}">✏️ Editar</button><button class="gx" data-gpo="${i}">${p.oculto ? "👁️ Mostrar" : "🙈 Ocultar"}</button></div></div>`).join("") || `<div class="gir"><div class="nm"><small>Nenhum prato aqui. Toque em ➕ Novo prato.</small></div></div>`}</div>`;
+      <div class="gbt">${p.oculto ? "" : bDisp("Pratos|" + p.n)}<button class="gx" data-gpe="${i}">Editar</button><button class="gx" data-gpo="${i}">${p.oculto ? "Mostrar" : "Ocultar"}</button></div></div>`).join("") || `<div class="gir"><div class="nm"><small>Nenhum prato aqui. Toque em Novo prato.</small></div></div>`}</div>`;
   }).join("");
   const grpTxt = (gs, K, tit, bt) => { const its = (gs || []).flatMap(([g, l]) => (l || []).map(x => ({ g, x }))).filter(({ g, x }) => ok(x[0]) || ok(g)); if (!its.length && q) return "";
-    return `<div class="grp"><h3>${tit}<small>${its.length} item(ns)</small></h3><div class="gsum">${its.map(({ x }) => `<span>${esc(x[0])} · ${R(x[1])}${x[2] && x[2].length ? " · " + esc(x[2].join(", ")) : ""}</span>`).join("") || "Nenhum item."}</div><div class="gir"><div class="nm"><small>Grupos: ${esc((gs || []).map(g => g[0]).join(" · ") || "—")}</small></div><div class="gbt"><button class="gx" id="${bt}">✏️ Editar ${tit.toLowerCase().replace(/^\W+/, "")}</button></div></div></div>`; };
+    return `<div class="grp"><h3>${tit}<small>${its.length} item(ns)</small></h3><div class="gsum">${its.map(({ x }) => `<span>${esc(x[0])} · ${R(x[1])}${x[2] && x[2].length ? " · " + esc(x[2].join(", ")) : ""}</span>`).join("") || "Nenhum item."}</div><div class="gir"><div class="nm"><small>Grupos: ${esc((gs || []).map(g => g[0]).join(" · ") || "—")}</small></div><div class="gbt"><button class="gx" id="${bt}">Editar ${tit.toLowerCase().replace(/^\W+/, "")}</button></div></div></div>`; };
   h += grpTxt(M.bebidas, "Bebidas", "🥤 Bebidas", "gcBeb2") + grpTxt(M.sobremesas, "Sobremesas", "🍮 Sobremesas", "gcSob2");
-  if (!q) h += `<div class="grp"><h3>🍚 Acompanhamentos e extras</h3><div class="gsum">${(M.acomp || []).map(a => `<span><b>${esc(a.nome)}</b>: ${esc(a.itens)}${a.fds ? " (só fim de semana)" : ""}</span>`).join("")}<span>Opcionais: ${esc((M.opcionais || []).join(", ") || "—")}</span><span>Porções: ${esc((M.porcoes || []).map(x => x[0]).join(", ") || "—")} · ${esc((M.valoresPorcao || []).map(R).join(" / "))}</span></div><div class="gir"><div class="nm"><small>Opção 1/2 dos pratos do dia, opcionais grátis e porções extras.</small></div><div class="gbt"><button class="gx" id="gcExt2">✏️ Editar</button></div></div></div>`;
+  if (!q) h += `<div class="grp"><h3>🍚 Acompanhamentos e extras</h3><div class="gsum">${(M.acomp || []).map(a => `<span><b>${esc(a.nome)}</b>: ${esc(a.itens)}${a.fds ? " (só fim de semana)" : ""}</span>`).join("")}<span>Opcionais: ${esc((M.opcionais || []).join(", ") || "—")}</span><span>Porções: ${esc((M.porcoes || []).map(x => x[0]).join(", ") || "—")} · ${esc((M.valoresPorcao || []).map(R).join(" / "))}</span></div><div class="gir"><div class="nm"><small>Opção 1/2 dos pratos do dia, opcionais grátis e porções extras.</small></div><div class="gbt"><button class="gx" id="gcExt2">Editar</button></div></div></div>`;
   if (!q) h = grpPromo() + h;
   $("#gcLista").innerHTML = h || `<div class="vazio">Nada encontrado.</div>`;
 }
@@ -332,39 +345,58 @@ function reduzFoto(file) {
 }
 
 /* ---------- formulário de prato ---------- */
+/* o mesmo formulário serve para prato do dia, especial, fim de semana e promoção: todas as opções do cardápio em qualquer um */
 let FP = null;
+const modo12 = p => { const e = p.esc12; if (Array.isArray(e)) return ["alguns", e]; const k = semAc(String(e || "").trim()); if (!k) return [p.s === "dia" ? "todos" : "nao", []]; if (["nao", "n"].includes(k)) return ["nao", []]; if (["sim", "s", "x", "todas", "todos"].includes(k)) return ["todos", []]; return ["alguns", lista(e)]; };
 function formPrato(i, s0) {
   if (naoPronto()) return;
-  const p = i >= 0 ? clone(M.pratos[i]) : { s: s0 || "dia", n: "", d: "", p: "", img: "" };
-  FP = { i, p, fotoNova: "", removeFoto: false, modo: Array.isArray(p.tam) && p.tam.length ? "tam" : "un", tam: Array.isArray(p.tam) && p.tam.length ? p.tam.map(t => [t[0], t[1], t[2] || ""]) : [["", "", ""], ["", "", ""]] };
+  const p = i >= 0 ? clone(M.pratos[i]) : { s: s0 || "dia", n: "", d: "", p: "", img: "", esc12: "SIM" }, temT = Array.isArray(p.tam) && p.tam.length;
+  let [e12, quais] = modo12(p); if (e12 === "alguns" && !temT) e12 = "nao"; quais = quais.map(semAc);
+  const opc = +p.opc || 0, opcU = p.opcU === undefined ? 2 : +p.opcU || 0;
+  FP = { i, p, fotoNova: "", removeFoto: false, modo: temT ? "tam" : "un", tam: temT ? p.tam.map(t => [t[0], t[1], t[2] || "", quais.includes(semAc(t[0]))]) : [["", "", ""], ["", "", ""]],
+    e12, o1: e12 === "nao" ? opc : opcU, o2: opc, ac: [p.fixo, p.extra].map(x => String(x || "").trim()).filter(Boolean).join(", "), so1: p.fixoSo !== undefined };
+  FP.por = p.por === undefined ? (e12 === "nao" ? FP.o1 : Math.max(FP.o1, FP.o2)) > 0 : !!p.por;
+  /* opções (1, 2…) marcadas neste prato; sem "acs" salvo = todas */
+  const tem = Array.isArray(p.acs) && (M.acomp || []).some(a => p.acs.map(semAc).includes(semAc(a.nome)));
+  FP.ops = (M.acomp || []).map(a => e12 !== "nao" && (!tem || p.acs.map(semAc).includes(semAc(a.nome))));
   desenhaFP();
 }
 function leFP() {
   if (!$("#gpN")) return; const p = FP.p;
-  p.s = $("#gpS").value; p.n = $("#gpN").value; p.d = $("#gpD").value; p.tag = $("#gpT") ? $("#gpT").value : (p.tag || ""); if ($("#gpDe")) p.de = $("#gpDe").value;
-  if (FP.modo === "un") p.p = $("#gpP").value; else FP.tam = $$("#gpTam .grw").map(r => [r.querySelector(".t1").value, r.querySelector(".t2").value, r.querySelector(".x3").value]);
-  const a = $("#gpA").value; if (p.s === "dia") { p.extra = a; } else { p.fixo = a; }
-  if ($("#gpO")) p.opc = +$("#gpO").value;
+  p.s = $("#gpS").value; p.n = $("#gpN").value; p.d = $("#gpD").value; p.tag = $("#gpT").value; if ($("#gpDe")) p.de = $("#gpDe").value;
+  if ($("#gpP")) p.p = $("#gpP").value; if ($("#gpTam")) FP.tam = $$("#gpTam .grw").map((r, k) => { const c = r.querySelector(".k12 input"); return [r.querySelector(".t1").value, r.querySelector(".t2").value, r.querySelector(".x3").value, c ? c.checked : !!(FP.tam[k] || [])[3]]; });
+  const antes = FP.e12; FP.o1 = +$("#gpO").value; FP.ops = $$("#gMb .gpOp").map(x => x.checked); FP.e12 = !FP.ops.some(Boolean) ? "nao" : $("#gpE12") ? $("#gpE12").value : "todos"; if ($("#gpO2")) FP.o2 = +$("#gpO2").value; FP.por = $("#gpPor").checked; FP.ac = $("#gpA").value; if ($("#gpSo")) FP.so1 = $("#gpSo").checked;
+  if (antes === "nao" && FP.e12 !== "nao" && !FP.o1) { FP.o1 = 2; FP.por = true; }   /* ligou as opções: já vem completo, igual aos pratos do dia */
 }
 function desenhaFP() {
-  const p = FP.p, src = FP.fotoNova || (!FP.removeFoto && fotoSrc(p.img)) || "", dia = p.s === "dia";
-  abreM(p.s === "promo" ? (FP.i >= 0 ? "🔥 Editar promoção" : "🔥 Nova promoção do dia") : FP.i >= 0 ? "Editar prato" : "Novo prato", `
-    ${p.s === "promo" ? `<div class="gdica" style="margin:0 0 10px;border-color:#e11d2a">🔥 A promoção aparece <b>no topo do cardápio</b>, em destaque, com a faixa vermelha <b>PROMOÇÃO DO DIA</b>. O cliente pede igual a um prato normal.</div>` : ""}
+  const p = FP.p, src = FP.fotoNova || (!FP.removeFoto && fotoSrc(p.img)) || "", tams = FP.modo === "tam"; if (!tams && FP.e12 === "alguns") FP.e12 = "todos"; const al = FP.e12 === "alguns";
+  const qtd = (id, v) => `<select id="${id}">${[0, 1, 2, 3, 4].map(n => `<option value="${n}"${+v === n ? " selected" : ""}>${n ? n === 1 ? "Escolhe 1" : "Escolhe até " + n : "Não mostrar"}</option>`).join("")}</select>`;
+  abreM(p.s === "promo" ? (FP.i >= 0 ? "Editar promoção" : "Nova promoção do dia") : FP.i >= 0 ? "Editar prato" : "Adicionar prato", `
+    ${p.s === "promo" ? `<div class="gdica" style="margin:0 0 10px">A promoção aparece <b>no topo do cardápio</b>, em destaque, com a faixa vermelha <b>PROMOÇÃO DO DIA</b>. O cliente pede igual a um prato normal.</div>` : ""}
     <div class="gfoto">${src ? `<img class="pv" src="${esc(src)}" alt="">` : `<span class="pv">🍽️</span>`}
-      <div class="bt"><label class="tb" style="cursor:pointer">📷 ${src ? "Trocar foto" : "Colocar foto"}<input type="file" accept="image/*" id="gfFile" hidden></label>${src ? `<button class="tb" id="gfRm">🗑️ Remover foto</button>` : ""}<small>Pode tirar a foto na hora com o celular. Ela é reduzida sozinha.</small></div></div>
-    <label for="gpS">Onde aparece no cardápio</label><select id="gpS">${(p.s === "promo" ? [["promo", "🔥 Promoção do dia"], ...SEC] : SEC).map(([s, t]) => `<option value="${s}"${s === p.s ? " selected" : ""}>${t}${s === "fds" ? " (sábado, domingo e feriados)" : ""}</option>`).join("")}</select>
+      <div class="bt"><label class="tb vm" style="cursor:pointer">${src ? "Trocar foto" : "Colocar foto"}<input type="file" accept="image/*" id="gfFile" hidden></label>${src ? `<button class="tb" id="gfRm">Remover foto</button>` : ""}<small>Pode tirar a foto na hora com o celular. Ela é reduzida sozinha.</small></div></div>
+    <label for="gpS">Onde aparece no cardápio</label><select id="gpS">${(p.s === "promo" ? [["promo", "Promoção do dia"], ...SEC] : SEC).map(([s, t]) => `<option value="${s}"${s === p.s ? " selected" : ""}>${t}${s === "fds" ? " (sábado, domingo e feriados)" : ""}</option>`).join("")}</select>
     <label for="gpN">Nome do prato</label><input id="gpN" value="${esc(p.n)}" maxlength="80" placeholder="Ex.: Frango Frito">
-    <label for="gpD">Descrição <em style="font-weight:600">(opcional)</em></label><textarea id="gpD" maxlength="300" placeholder="Ex.: Frango frito sequinho, com limão">${esc(p.d || "")}</textarea>
-    ${dia ? "" : `<label for="gpT">Selo <em style="font-weight:600">(opcional, aparece na foto · ex.: Serve até 3)</em></label><input id="gpT" value="${esc(p.tag || "")}" maxlength="30">`}
-    <label>Preço</label><div class="gseg"><button type="button" data-pm="un" class="${FP.modo === "un" ? "on" : ""}">Preço único</button><button type="button" data-pm="tam" class="${FP.modo === "tam" ? "on" : ""}">Vários tamanhos</button></div>
-    ${FP.modo === "un" ? `<div style="margin-top:8px;max-width:180px"><input id="gpP" inputmode="decimal" value="${p.p || p.p === 0 ? esc(typeof p.p === "number" ? R2(p.p) : p.p) : ""}" placeholder="0,00"></div>`
-      : `<div id="gpTam" style="margin-top:8px">${FP.tam.map((t, k) => `<div class="grw t3"><input class="t1" value="${esc(t[0])}" placeholder="Tamanho (ex.: Serve 1 pessoa)"><input class="t2" inputmode="decimal" value="${t[1] === "" ? "" : esc(typeof t[1] === "number" ? R2(t[1]) : t[1])}" placeholder="0,00"><input class="x3" value="${esc(t[2] || "")}" placeholder="Acompanha só neste tamanho (opcional)"><button type="button" class="gx rm" data-gtr="${k}" aria-label="Tirar tamanho">✕</button></div>`).join("")}</div><button type="button" class="gx" id="gpMaisT">➕ Outro tamanho</button>`}
-    ${p.s === "promo" ? `<label for="gpDe">Preço normal, sem a promoção <em style="font-weight:600">(opcional · aparece riscado: "De R$ 30,00 por…")</em></label><div style="max-width:180px"><input id="gpDe" inputmode="decimal" value="${p.de || p.de === 0 ? esc(typeof p.de === "number" ? R2(p.de) : p.de) : ""}" placeholder="0,00"></div>` : ""}
-    <label for="gpA">${dia ? "Vem junto no prato <em style='font-weight:600'>(opcional · ex.: Limão, Farofa)</em>" : "Acompanha <em style='font-weight:600'>(separe por vírgula · ex.: Arroz, Feijão, Farofa)</em>"}</label><input id="gpA" value="${esc(dia ? (p.extra || "") : (p.fixo || ""))}">
-    ${dia ? `<div class="gdica">Os pratos do dia já vêm com a escolha de <b>Opção 1 ou 2</b> e até <b>2 opcionais</b> (edite em 🍚 Acompanhamentos e extras).</div>`
-      : `<label for="gpO">Opcionais que o cliente escolhe</label><select id="gpO">${[[0, "Nenhum"], [1, "Até 1 opcional"], [2, "Até 2 opcionais"]].map(([v, t]) => `<option value="${v}"${(+p.opc || 0) === v ? " selected" : ""}>${t}</option>`).join("")}</select>`}
+    <label for="gpD">Descrição (opcional)</label><textarea id="gpD" maxlength="300" placeholder="Ex.: Frango frito sequinho, com limão">${esc(p.d || "")}</textarea>
+    <label for="gpT">Selo na foto (opcional)</label><input id="gpT" value="${esc(p.tag || "")}" maxlength="30" placeholder="Ex.: Serve até 3">
+    <label>Preço</label><div class="gseg"><button type="button" data-pm="un" class="${tams ? "" : "on"}">Preço único</button><button type="button" data-pm="tam" class="${tams ? "on" : ""}">Vários tamanhos</button></div>
+    ${!tams ? `<div style="margin-top:8px;max-width:180px"><input id="gpP" inputmode="decimal" aria-label="Preço" value="${p.p || p.p === 0 ? esc(typeof p.p === "number" ? R2(p.p) : p.p) : ""}" placeholder="0,00"></div>`
+      : `<div id="gpTam" style="margin-top:8px">${FP.tam.map((t, k) => `<div class="grw t3"><input class="t1" value="${esc(t[0])}" placeholder="Tamanho (ex.: Serve 1 pessoa)"><input class="t2" inputmode="decimal" value="${t[1] === "" ? "" : esc(typeof t[1] === "number" ? R2(t[1]) : t[1])}" placeholder="0,00"><input class="x3" value="${esc(t[2] || "")}" placeholder="Acompanha só neste tamanho (opcional)"><button type="button" class="gx rm" data-gtr="${k}" aria-label="Tirar tamanho">✕</button>${al ? `<label class="gck k12"><input type="checkbox"${t[3] ? " checked" : ""}> Neste tamanho o cliente escolhe Opção 1 ou 2</label>` : ""}</div>`).join("")}</div><button type="button" class="gx" id="gpMaisT">Outro tamanho</button>`}
+    ${p.s === "promo" ? `<label for="gpDe">Preço normal, sem a promoção (opcional, aparece riscado)</label><div style="max-width:180px"><input id="gpDe" inputmode="decimal" value="${p.de || p.de === 0 ? esc(typeof p.de === "number" ? R2(p.de) : p.de) : ""}" placeholder="0,00"></div>` : ""}
+    <div class="gcx"><h4>O que o cliente marca neste prato</h4>
+      <label>Acompanhamento (o cliente escolhe 1)</label>${(M.acomp || []).map((a, k) => `<label class="gop${FP.ops[k] ? " on" : ""}"><input type="checkbox" class="gpOp"${FP.ops[k] ? " checked" : ""}><span><b>${esc(a.nome)}</b><small>${esc(a.itens)}${a.fds ? " · só sábado, domingo e feriado" : ""}</small></span></label>`).join("")}
+      <div class="gdica">${FP.e12 === "nao" ? "Nenhuma marcada: o cliente não escolhe acompanhamento neste prato." : p.s !== "fds" && (M.acomp || []).every((a, k) => !FP.ops[k] || a.fds) ? "<b>Atenção:</b> só ficou marcada opção de fim de semana. Nos outros dias o cliente não consegue pedir este prato." : "Desmarque a opção que não vale para este prato."}</div>
+      ${tams && FP.e12 !== "nao" ? `<label for="gpE12">Em quais tamanhos</label><select id="gpE12">${[["todos", "Em todos os tamanhos"], ["alguns", "Só em alguns tamanhos (marque acima)"]].map(([v, t]) => `<option value="${v}"${FP.e12 === v ? " selected" : ""}>${t}</option>`).join("")}</select>` : ""}
+      <label for="gpO">Opcionais grátis${al ? " nos tamanhos marcados acima" : ""}</label>${qtd("gpO", FP.o1)}
+      ${al ? `<label for="gpO2">Opcionais grátis nos outros tamanhos</label>${qtd("gpO2", FP.o2)}` : ""}
+      <div class="gdica">${esc((M.opcionais || []).join(", ") || "Nenhum opcional cadastrado")}</div>
+      <label class="gck"><input type="checkbox" id="gpPor"${FP.por ? " checked" : ""}> Oferecer porções extras pagas</label>
+      <div class="gdica">${esc((M.porcoes || []).map(x => x[0]).join(", ") || "Nenhuma porção cadastrada")} · ${esc((M.valoresPorcao || []).map(R).join(" / "))}</div>
+      <label for="gpA">Já vem junto no prato (separe por vírgula)</label><input id="gpA" value="${esc(FP.ac)}" placeholder="Ex.: Arroz, Feijão, Farofa, Limão">
+      ${tams ? `<label class="gck"><input type="checkbox" id="gpSo"${FP.so1 ? " checked" : ""}> Vem junto só no primeiro tamanho</label>` : ""}
+      <div class="gdica">Para mudar os nomes e os itens dessas opções, use <b>Acompanhamentos e extras</b>. A observação do cliente aparece em todos os pratos.</div></div>
     <div class="gerr" id="gfErr"></div>
-    <div class="gfb"><button class="big" id="gpSalva">💾 Salvar no cardápio</button>${FP.i >= 0 ? `<button class="tb" id="gpDel" style="color:#ef4444">🗑️ Excluir prato</button>` : ""}</div>`);
+    <div class="gfb"><button class="big" id="gpSalva">Salvar no cardápio</button>${FP.i >= 0 ? `<button class="tb" id="gpDel" style="color:var(--vet)">Excluir prato</button>` : ""}</div>`);
 }
 async function salvaPrato() {
   if (naoPronto()) return; leFP();
@@ -372,19 +404,24 @@ async function salvaPrato() {
   const n = String(p.n || "").trim(); if (!n) return err("Escreva o nome do prato.");
   if ((M.pratos || []).some((x, k) => k !== f.i && semAc(x.n) === semAc(n))) return err("Já existe um prato com esse nome. Use um nome diferente.");
   const novo = { s: p.s, n, d: String(p.d || "").trim(), img: p.img || "" };
-  if (p.s !== "dia" && String(p.tag || "").trim()) novo.tag = String(p.tag).trim();
+  if (String(p.tag || "").trim()) novo.tag = String(p.tag).trim();
   if (p.s === "promo" && String(p.de || "").trim()) { const de = num(p.de); if (!(de > 0)) return err("Confira o preço normal (ex.: 30,00) ou deixe em branco."); novo.de = de; }
+  let e12 = f.e12, marc = [];
   if (f.modo === "un") { const v = num(p.p); if (!(v > 0)) return err("Confira o preço (ex.: 25,00)."); novo.p = v; }
   else {
-    const t = f.tam.filter(x => String(x[0]).trim() || String(x[1]).trim()).map(x => { const r = [String(x[0]).trim(), num(x[1])]; if (String(x[2] || "").trim()) r.push(String(x[2]).trim()); return r; });
+    const usa = f.tam.filter(x => String(x[0]).trim() || String(x[1]).trim()), t = usa.map(x => { const r = [String(x[0]).trim(), num(x[1])]; if (String(x[2] || "").trim()) r.push(String(x[2]).trim()); return r; });
     if (!t.length) return err("Coloque pelo menos um tamanho com preço.");
     if (t.some(x => !x[0])) return err("Dê um nome para cada tamanho (ex.: Serve 1 pessoa).");
     if (t.some(x => !(x[1] > 0))) return err("Confira os preços dos tamanhos (ex.: 35,00).");
-    novo.tam = t;
+    novo.tam = t; marc = t.filter((x, k) => usa[k][3]).map(x => x[0]);
+    if (e12 === "alguns") { if (!marc.length) return err("Marque em quais tamanhos o cliente escolhe Opção 1 ou 2."); if (marc.length === t.length) e12 = "todos"; }
   }
-  const a = p.s === "dia" ? String(p.extra || "").trim() : String(p.fixo || "").trim();
-  if (p.s === "dia") { if (a) novo.extra = a; } else { novo.fixo = a; if (+p.opc) novo.opc = +p.opc; }
-  if (f.i >= 0) { const v = M.pratos[f.i]; if (v.esc12 && novo.tam) novo.esc12 = v.esc12; if (v.fixoSo !== undefined && novo.tam) novo.fixoSo = v.fixoSo; if (v.oculto) novo.oculto = true; }
+  if (e12 === "nao") { if (p.s === "dia") novo.esc12 = "NÃO"; if (f.o1) novo.opc = f.o1; }
+  else { if (e12 === "alguns") { novo.esc12 = marc; if (f.o2) novo.opc = f.o2; } else if (p.s !== "dia") novo.esc12 = "SIM"; if (f.o1 !== 2) novo.opcU = f.o1; if (!f.ops.every(Boolean)) novo.acs = (M.acomp || []).filter((x, k) => f.ops[k]).map(x => x.nome); }
+  if (f.por !== ((e12 === "alguns" ? Math.max(f.o1, f.o2) : f.o1) > 0)) novo.por = f.por; else if (p.por !== undefined && e12 === "alguns") novo.por = f.por;
+  const a = String(f.ac || "").trim();
+  if (p.s === "dia" && e12 === "todos" && !(f.so1 && novo.tam)) { if (a) novo.extra = a; } else { if (a || p.s !== "dia") novo.fixo = a; if (f.so1 && novo.tam) novo.fixoSo = 0; }
+  if (f.i >= 0 && M.pratos[f.i].oculto) novo.oculto = true;
   const b = $("#gpSalva"); b.disabled = true; b.textContent = "Salvando…";
   try {
     const antiga = f.i >= 0 ? M.pratos[f.i].img : "";
@@ -392,11 +429,10 @@ async function salvaPrato() {
     else if (f.removeFoto) novo.img = "";
     const m = clone(M); if (f.i >= 0) m.pratos[f.i] = novo; else m.pratos.push(novo);
     if (f.i >= 0 && Array.isArray(m.promos)) m.promos.forEach(x => { if (x.n === M.pratos[f.i].n) x.n = novo.n; });   /* renomeou: a promoção acompanha */
-    if (await salvaMenu(m, "✔ Prato salvo: o cardápio dos clientes já mudou")) { fechaM(); if (antiga && antiga !== novo.img) API.apagarFoto(antiga).catch(() => {}); }
-    else { b.disabled = false; b.textContent = "💾 Salvar no cardápio"; }
-  } catch (e) { console.warn(e); err(erroTxt(e)); b.disabled = false; b.textContent = "💾 Salvar no cardápio"; }
+    if (await salvaMenu(m, "Prato salvo: o cardápio dos clientes já mudou")) { fechaM(); if (antiga && antiga !== novo.img) API.apagarFoto(antiga).catch(() => {}); return; }
+  } catch (e) { console.warn(e); err(erroTxt(e)); }
+  b.disabled = false; b.textContent = "Salvar no cardápio";
 }
-
 /* ---------- bebidas e sobremesas (grupos → itens com preço e sabores) ---------- */
 let GF = null;
 function abreGrupos(k) { if (naoPronto()) return; GF = { k, gs: clone(M[k] || []).map(([g, its]) => [g, (its || []).map(x => [x[0], x[1], (x[2] || []).join(", ")])]) }; desenhaGF(); }
@@ -404,11 +440,11 @@ function leGF() { if (!$("#gMb .gpz")) return; GF.gs = $$("#gMb .gpz").map(b => 
 function desenhaGF() {
   const beb = GF.k === "bebidas";
   abreM(beb ? "🥤 Bebidas" : "🍮 Sobremesas", `<p class="mp">Cada grupo é um bloco no cardápio (ex.: ${beb ? "Refrigerantes 1 L, Lata, Sucos" : "Doces da casa"}). Em <b>sabores</b>, separe por vírgula: o cliente escolhe um.</p>
-    ${GF.gs.map(([g, its], gi) => `<div class="gpz"><div class="top2"><input class="gg" value="${esc(g)}" placeholder="Nome do grupo"><button type="button" class="gx rm" data-ggdel="${gi}">🗑️ Tirar grupo</button></div>
+    ${GF.gs.map(([g, its], gi) => `<div class="gpz"><div class="top2"><input class="gg" value="${esc(g)}" placeholder="Nome do grupo"><button type="button" class="gx rm" data-ggdel="${gi}">Tirar grupo</button></div>
       ${its.map((x, ii) => `<div class="grw b3"><input class="t1" value="${esc(x[0])}" placeholder="Nome (ex.: Coca-Cola 1 L)"><input class="t2" inputmode="decimal" value="${x[1] === "" ? "" : esc(typeof x[1] === "number" ? R2(x[1]) : x[1])}" placeholder="0,00"><input class="x3" value="${esc(x[2])}" placeholder="Sabores (opcional)"><button type="button" class="gx rm" data-gidel="${gi}|${ii}" aria-label="Tirar item">✕</button></div>`).join("")}
-      <button type="button" class="gx" data-giadd="${gi}">➕ Item neste grupo</button></div>`).join("")}
-    <button type="button" class="gx" id="ggAdd">➕ Novo grupo</button>
-    <div class="gerr" id="gfErr"></div><div class="gfb"><button class="big" id="ggSalva">💾 Salvar ${beb ? "bebidas" : "sobremesas"}</button></div>`);
+      <button type="button" class="gx" data-giadd="${gi}">Item neste grupo</button></div>`).join("")}
+    <button type="button" class="gx" id="ggAdd">Novo grupo</button>
+    <div class="gerr" id="gfErr"></div><div class="gfb"><button class="big" id="ggSalva">Salvar ${beb ? "bebidas" : "sobremesas"}</button></div>`);
 }
 async function salvaGF() {
   leGF(); const err = t => { $("#gfErr").textContent = t; }, out = [];
@@ -419,7 +455,7 @@ async function salvaGF() {
     for (const x of l) { const n = String(x[0]).trim(), v = num(x[1]); if (!n) return err("Tem item sem nome no grupo " + g + "."); if (!(v > 0)) return err(`Confira o preço de "${n}".`); const fl = lista(x[2]); it.push(fl.length ? [n, v, fl] : [n, v]); }
     out.push([String(g).trim(), it]);
   }
-  const m = clone(M); m[GF.k] = out; if (await salvaMenu(m, "✔ Salvo: o cardápio dos clientes já mudou")) fechaM();
+  const m = clone(M); m[GF.k] = out; if (await salvaMenu(m, "Salvo: o cardápio dos clientes já mudou")) fechaM();
 }
 
 /* ---------- acompanhamentos, opcionais e porções ---------- */
@@ -430,11 +466,11 @@ function desenhaEX() {
   const op = EX.op != null ? EX.op : (M.opcionais || []).join("\n"), po = EX.po != null ? EX.po : (M.porcoes || []).map(x => x[0]).join("\n"), pv = EX.pv != null ? EX.pv : (M.valoresPorcao || []).map(R2).join("; ");
   abreM("🍚 Acompanhamentos e extras", `<p class="mp">Vale para os <b>pratos do dia</b> (e para os especiais que pedem opcionais).</p>
     <label>Acompanhamentos (o cliente escolhe 1)</label><div id="exAc">${EX.acomp.map((a, i) => `<div class="grw a3"><input class="t1" value="${esc(a.nome)}" placeholder="Ex.: Opção 1"><input class="t2" value="${esc(a.itens)}" placeholder="Ex.: Arroz, feijão e macarrão"><label class="gck"><input type="checkbox" class="t3"${a.fds ? " checked" : ""}> Só fim de semana</label><button type="button" class="gx rm" data-exdel="${i}" aria-label="Tirar">✕</button></div>`).join("")}</div>
-    <button type="button" class="gx" id="exAdd">➕ Outro acompanhamento</button>
+    <button type="button" class="gx" id="exAdd">Outro acompanhamento</button>
     <label for="exOp">Opcionais grátis (o cliente escolhe até 2) · um por linha</label><textarea id="exOp" rows="4">${esc(op)}</textarea>
     <label for="exPo">Porções extras (pagas) · uma por linha</label><textarea id="exPo" rows="3">${esc(po)}</textarea>
     <label for="exPv">Valores que o cliente pode escolher para a porção (separe por ponto e vírgula)</label><input id="exPv" value="${esc(pv)}" placeholder="5,00; 10,00; 15,00; 20,00">
-    <div class="gerr" id="gfErr"></div><div class="gfb"><button class="big" id="exSalva">💾 Salvar</button></div>`);
+    <div class="gerr" id="gfErr"></div><div class="gfb"><button class="big" id="exSalva">Salvar</button></div>`);
 }
 async function salvaEX() {
   leEX(); const err = t => { $("#gfErr").textContent = t; };
@@ -444,31 +480,37 @@ async function salvaEX() {
   const pv = String(EX.pv).split(/[;\/]/).map(num).filter(v => v > 0);
   if (!pv.length) return err("Coloque pelo menos um valor para as porções (ex.: 5,00).");
   const ic = n => /banana/i.test(n) ? "🍌" : /batata/i.test(n) ? "🍟" : /ovo/i.test(n) ? "🍳" : "🍽️";
-  const m = clone(M); m.acomp = ac; m.opcionais = lista(EX.op); m.porcoes = lista(EX.po).map(n => [n, ic(n)]); m.valoresPorcao = pv;
-  if (await salvaMenu(m, "✔ Acompanhamentos e extras salvos")) fechaM();
+  const m = clone(M); if (ac.length === (M.acomp || []).length) (m.pratos || []).forEach(p => { if (Array.isArray(p.acs)) p.acs = p.acs.map(n => { const k = M.acomp.findIndex(a => semAc(a.nome) === semAc(n)); return k >= 0 ? ac[k].nome : n; }); });   /* mudou o nome da opção: os pratos acompanham */
+  m.acomp = ac; m.opcionais = lista(EX.op); m.porcoes = lista(EX.po).map(n => [n, ic(n)]); m.valoresPorcao = pv;
+  if (await salvaMenu(m, "Acompanhamentos e extras salvos")) fechaM();
 }
 
 /* ---------- dados da loja ---------- */
 function abreLoja() {
-  if (naoPronto()) return; const c = M.config || {};
-  abreM("🏪 Dados da loja", `
-    <label for="glZap">WhatsApp que recebe os pedidos (com DDD)</label><input id="glZap" inputmode="tel" value="${esc(String(c.whatsapp || "").replace(/^55/, ""))}" placeholder="92 9 8601-4944">
-    <label for="glEnd">Endereço (aparece no topo do cardápio)</label><input id="glEnd" value="${esc(c.endereco || "")}">
-    <label for="glAv">Aviso no topo do cardápio <em style="font-weight:600">(opcional · ex.: Hoje tem feijoada!)</em></label><input id="glAv" value="${esc(c.aviso || "")}" maxlength="160">
-    <label>Taxa da maquininha cobrada do cliente (%)</label><div class="grw l2" style="grid-template-columns:1fr 1fr"><input id="glTd" inputmode="decimal" value="${esc(R2(c.taxaDebito ?? 2))}" placeholder="Débito %"><input id="glTc" inputmode="decimal" value="${esc(R2(c.taxaCredito ?? 5))}" placeholder="Crédito %"></div><div class="gdica">Primeiro débito, depois crédito. Use 0 para não cobrar.</div>
-    <label for="glFds">Cardápio de fim de semana</label><select id="glFds">${[["AUTO", "Automático: sábado, domingo e feriados"], ["SIM", "Liberar hoje (ex.: feriado que não está na lista)"], ["NÃO", "Não liberar hoje"]].map(([v, t]) => `<option value="${v}"${String(c.feriado_hoje || "AUTO").toUpperCase() === v ? " selected" : ""}>${t}</option>`).join("")}</select>
-    <div class="gerr" id="gfErr"></div><div class="gfb"><button class="big" id="glSalva">💾 Salvar dados da loja</button></div>`);
+  if (!M) { carregaBase().catch(() => {}); return; } const c = M.config || {};
+  $("#glCorpo").innerHTML = `<div class="lj">
+    <div class="gcard"><h4>Contato e endereço</h4>
+      <label for="glZap">WhatsApp que recebe os pedidos (com DDD)</label><input id="glZap" inputmode="tel" value="${esc(String(c.whatsapp || "").replace(/^55/, ""))}" placeholder="92 9 0000-0000">
+      <label for="glEnd">Endereço (aparece no topo do cardápio)</label><input id="glEnd" value="${esc(c.endereco || "")}">
+      <label for="glAv">Aviso no topo do cardápio (opcional)</label><input id="glAv" value="${esc(c.aviso || "")}" maxlength="160" placeholder="Ex.: Hoje tem feijoada!"></div>
+    <div class="gcard"><h4>Maquininha e fim de semana</h4>
+      <div class="grw" style="grid-template-columns:1fr 1fr"><div><label for="glTd">Taxa do débito (%)</label><input id="glTd" inputmode="decimal" value="${esc(R2(c.taxaDebito ?? 2))}"></div><div><label for="glTc">Taxa do crédito (%)</label><input id="glTc" inputmode="decimal" value="${esc(R2(c.taxaCredito ?? 5))}"></div></div><div class="gdica">Taxa cobrada do cliente. Use 0 para não cobrar.</div>
+      <label for="glFds">Cardápio de fim de semana</label><select id="glFds">${[["AUTO", "Automático: sábado, domingo e feriados"], ["SIM", "Liberar hoje (ex.: feriado que não está na lista)"], ["NÃO", "Não liberar hoje"]].map(([v, t]) => `<option value="${v}"${String(c.feriado_hoje || "AUTO").toUpperCase() === v ? " selected" : ""}>${t}</option>`).join("")}</select></div></div>
+    <div class="gerr" id="glErr"></div><div class="gfb"><button class="big" id="glSalva" style="max-width:340px">Salvar dados da loja</button></div>`;
 }
 async function salvaLoja() {
-  const err = t => { $("#gfErr").textContent = t; };
+  const err = t => { $("#glErr").textContent = t; }; err(""); if (naoPronto()) return;
   let z = $("#glZap").value.replace(/\D/g, ""); if (z.length === 10 || z.length === 11) z = "55" + z;
-  if (!/^55\d{10,11}$/.test(z)) return err("Confira o WhatsApp: DDD + número (ex.: 92 9 8601-4944).");
+  if (!/^55\d{10,11}$/.test(z)) return err("Confira o WhatsApp: DDD e número (ex.: 92 9 8601-4944).");
   const td = num($("#glTd").value), tc = num($("#glTc").value);
   if (!(td >= 0) || !(tc >= 0) || td > 20 || tc > 20) return err("Confira as taxas da maquininha (entre 0 e 20%).");
   const m = clone(M); m.config = { ...(m.config || {}), whatsapp: z, endereco: $("#glEnd").value.trim() || (m.config || {}).endereco || "", aviso: $("#glAv").value.trim(), taxaDebito: td, taxaCredito: tc, feriado_hoje: $("#glFds").value };
-  if (await salvaMenu(m, "✔ Dados da loja salvos")) fechaM();
+  await salvaMenu(m, "Dados da loja salvos: o cardápio já mudou");
 }
-
+/* usados pelo botão WhatsApp e pelo resumo do dia */
+EDICOES.zapLoja = () => ((M && M.config) || {}).whatsapp || "";
+EDICOES.salvaZap = async z => { if (naoPronto()) return false; const m = clone(M); m.config = { ...(m.config || {}), whatsapp: z }; return salvaMenu(m, "WhatsApp da loja salvo"); };
+EDICOES.fotoDe = n => { const s = semAc(n), p = M && ((M.pratos || []).find(x => semAc(x.n) === s) || (M.pratos || []).find(x => s.startsWith(semAc(x.n)))); return p ? fotoSrc(p.img) : ""; };
 /* ---------- promoções do dia: um prato que já está no cardápio, com preço de promoção ---------- */
 let PF2 = null;
 const pratoDe = n => (M.pratos || []).find(p => p.n === n && p.s !== "promo");
@@ -478,8 +520,8 @@ function grpPromo() {
   const PR = M.promos || [], leg = (M.pratos || []).map((p, i) => ({ p, i })).filter(x => x.p.s === "promo");
   return `<div class="grp"><h3>🔥 Promoções do dia<small>${PR.length + leg.length} em promoção</small></h3>${PR.map((x, k) => { const p = pratoDe(x.n);
     return `<div class="gir${!p || p.oculto ? " off" : ""}">${fotoHtml(p && p.img, "ft")}<div class="nm"><b>${esc(x.n)}<span class="gtag" style="background:#b91c1c;color:#fff">promoção</span>${!p ? `<span class="gtag oc">o prato saiu do cardápio</span>` : p.oculto ? `<span class="gtag oc">prato oculto</span>` : ""}</b><small>${promoTxt(x, p)}</small></div>
-      <div class="gbt"><button class="gx" data-gpre="${k}">✏️ Editar</button><button class="gx" data-gprd="${k}">🗑️ Tirar da promoção</button></div></div>`; }).join("")}${leg.map(({ p, i }) => `<div class="gir${p.oculto ? " off" : ""}">${fotoHtml(p.img, "ft")}<div class="nm"><b>${esc(p.n)}${p.oculto ? `<span class="gtag oc">oculto</span>` : ""}</b><small>${esc(precoTxt(p))}</small></div><div class="gbt"><button class="gx" data-gpe="${i}">✏️ Editar</button><button class="gx" data-gpo="${i}">${p.oculto ? "👁️ Mostrar" : "🙈 Ocultar"}</button></div></div>`).join("")}
-    <div class="gir"><div class="nm"><small>${PR.length + leg.length ? "" : "Nenhum prato em promoção agora. "}Escolha um prato que já está no cardápio e coloque o preço da promoção: ele aparece no topo do cardápio com a faixa vermelha <b>PROMOÇÃO DO DIA</b> e o preço normal riscado.</small></div><div class="gbt"><button class="gx" id="gcPromo2">➕ Colocar prato em promoção</button></div></div></div>`;
+      <div class="gbt"><button class="gx" data-gpre="${k}">Editar</button><button class="gx" data-gprd="${k}">Tirar da promoção</button></div></div>`; }).join("")}${leg.map(({ p, i }) => `<div class="gir${p.oculto ? " off" : ""}">${fotoHtml(p.img, "ft")}<div class="nm"><b>${esc(p.n)}${p.oculto ? `<span class="gtag oc">oculto</span>` : ""}</b><small>${esc(precoTxt(p))}</small></div><div class="gbt"><button class="gx" data-gpe="${i}">Editar</button><button class="gx" data-gpo="${i}">${p.oculto ? "Mostrar" : "Ocultar"}</button></div></div>`).join("")}
+    <div class="gir"><div class="nm"><small>${PR.length + leg.length ? "" : "Nenhum prato em promoção agora. "}Escolha um prato que já está no cardápio e coloque o preço da promoção: ele aparece no topo do cardápio com a faixa vermelha <b>PROMOÇÃO DO DIA</b> e o preço normal riscado.</small></div><div class="gbt"><button class="gx" id="gcPromo2">Colocar prato em promoção</button></div></div></div>`;
 }
 function abrePromo(k) { if (naoPronto()) return; PF2 = { k, x: k >= 0 ? clone(M.promos[k]) : { n: "", precos: [] } }; desenhaPromo(); }
 function lePromo() { if (!$("#gyVals")) return; PF2.x.precos = $$("#gyVals .t2").map(i => i.value); }
@@ -491,7 +533,7 @@ function desenhaPromo() {
     ${p ? `<div class="gfoto" style="margin-top:12px">${fotoHtml(p.img, "pv")}<div class="bt"><b>${esc(p.n)}</b><small>Preço normal: ${esc(precoTxt(p))}</small></div></div>
       <label>Preço da promoção${tamsDe(p).length > 1 ? " <em style='font-weight:600'>(em cada tamanho · deixe em branco para manter o preço normal)</em>" : ""}</label>
       <div id="gyVals">${tamsDe(p).map((t, i) => { const v = (x.precos || [])[i]; return `<div class="grw" style="grid-template-columns:1fr 150px;align-items:center"><span>${esc(t[0] || "Preço da promoção")} <small style="opacity:.7">(normal ${R(t[1])})</small></span><input class="t2" inputmode="decimal" value="${v === "" || v == null ? "" : esc(typeof v === "number" ? R2(v) : v)}" placeholder="0,00"></div>`; }).join("")}</div>` : ""}
-    <div class="gerr" id="gfErr"></div><div class="gfb"><button class="big" id="gySalvaPr">💾 Salvar promoção</button>${PF2.k >= 0 ? `<button class="tb" id="gyTiraPr" style="color:#ef4444">🗑️ Tirar da promoção</button>` : ""}</div>`);
+    <div class="gerr" id="gfErr"></div><div class="gfb"><button class="big" id="gySalvaPr">Salvar promoção</button>${PF2.k >= 0 ? `<button class="tb" id="gyTiraPr" style="color:#ef4444">Tirar da promoção</button>` : ""}</div>`);
 }
 async function salvaPromo() {
   lePromo(); const err = t => { $("#gfErr").textContent = t; }, x = PF2.x, p = pratoDe(x.n);
@@ -501,7 +543,7 @@ async function salvaPromo() {
   if (precos.some(v => v !== null && !(v > 0))) return err("Confira o preço da promoção (ex.: 19,90).");
   if (precos.some((v, i) => v !== null && v >= tams[i][1])) return err("O preço da promoção precisa ser menor que o preço normal.");
   const lista = clone(M.promos || []);
-  if (lista.some((y, k) => k !== PF2.k && y.n === p.n)) return err("Esse prato já está em promoção. Feche e toque em ✏️ Editar nele.");
+  if (lista.some((y, k) => k !== PF2.k && y.n === p.n)) return err("Esse prato já está em promoção. Feche e toque em Editar nele.");
   const novo = { n: p.n, precos }; if (PF2.k >= 0) lista[PF2.k] = novo; else lista.push(novo);
   const b = $("#gySalvaPr"); b.disabled = true;
   const m = clone(M); m.promos = lista; if (await salvaMenu(m, "🔥 Promoção salva: já aparece no topo do cardápio")) fechaM(); else b.disabled = false;
@@ -523,8 +565,8 @@ async function abrePag() {
     <label for="gyCh">Chave Pix</label><input id="gyCh" value="${esc(px.chave || "")}" placeholder="Ex.: (92) 99227-0395" autocomplete="off">
     <label for="gyNm">Nome de quem recebe</label><input id="gyNm" value="${esc(px.nome || "")}" maxlength="80">
     <label for="gyBc">Banco</label><input id="gyBc" value="${esc(px.banco || "")}" maxlength="40" placeholder="Ex.: Nubank">
-    <div class="gdica">Quando o cliente escolhe Pix, ele vê a chave, o nome e o banco, e copia a chave com um toque. A taxa da maquininha fica em 🏪 Dados da loja. Confira bem a chave antes de salvar.</div>
-    <div class="gerr" id="gfErr"></div><div class="gfb"><button class="big" id="gySalva">💾 Salvar pagamento</button></div>`);
+    <div class="gdica">Quando o cliente escolhe Pix, ele vê a chave, o nome e o banco, e copia a chave com um toque. A taxa da maquininha fica em Dados da loja. Confira bem a chave antes de salvar.</div>
+    <div class="gerr" id="gfErr"></div><div class="gfb"><button class="big" id="gySalva">Salvar pagamento</button></div>`);
 }
 async function salvaPag() {
   const err = t => { $("#gfErr").textContent = t; };
@@ -540,7 +582,7 @@ async function salvaPag() {
   }
   const b = $("#gySalva"); b.disabled = true;
   const m = clone(M); m.config = { ...(m.config || {}), pags, pix: { tipo, chave: ch, nome: $("#gyNm").value.trim(), banco: $("#gyBc").value.trim() } };
-  if (await salvaMenu(m, "✔ Pagamento salvo: o cardápio dos clientes já mudou")) fechaM(); else b.disabled = false;
+  if (await salvaMenu(m, "Pagamento salvo: o cardápio dos clientes já mudou")) fechaM(); else b.disabled = false;
 }
 
 /* =====================================================================
@@ -556,9 +598,9 @@ function abreBair(re) {
 function leBF() { if (!$("#gbLista .gpz")) return; BF = $$("#gbLista .gpz").map(b => ({ g: b.querySelector(".gg").value, c: b.querySelector(".gc").checked, l: [...b.querySelectorAll(".grw")].map(r => [r.querySelector(".t1").value, r.querySelector(".t2").value]) })); }
 function desenhaBF() {
   $("#gbErr").textContent = "";
-  $("#gbLista").innerHTML = BF.map((G, gi) => `<div class="gpz"><div class="top2"><input class="gg" value="${esc(G.g)}" placeholder="Nome do grupo (ex.: Condomínios)"><label class="gck"><input type="checkbox" class="gc"${G.c ? " checked" : ""}> Condomínio (pede bloco e apto)</label><button type="button" class="gx rm" data-bgdel="${gi}">🗑️ Tirar grupo</button></div>
+  $("#gbLista").innerHTML = BF.map((G, gi) => `<div class="gpz"><div class="top2"><input class="gg" value="${esc(G.g)}" placeholder="Nome do grupo (ex.: Condomínios)"><label class="gck"><input type="checkbox" class="gc"${G.c ? " checked" : ""}> Condomínio (pede bloco e apto)</label><button type="button" class="gx rm" data-bgdel="${gi}">Tirar grupo</button></div>
     ${G.l.map((x, ii) => `<div class="grw l2"><input class="t1" value="${esc(x[0])}" placeholder="${G.c ? "Nome do condomínio" : "Nome do bairro"}"><input class="t2" inputmode="decimal" value="${x[1] === "" ? "" : esc(typeof x[1] === "number" ? R2(x[1]) : x[1])}" placeholder="Taxa R$"><button type="button" class="gx rm" data-bidel="${gi}|${ii}" aria-label="Tirar">✕</button></div>`).join("")}
-    <button type="button" class="gx" data-biadd="${gi}">➕ ${G.c ? "Condomínio" : "Bairro"} neste grupo</button></div>`).join("") || `<div class="vazio">Nenhum local de entrega. Toque em ➕ Novo grupo.</div>`;
+    <button type="button" class="gx" data-biadd="${gi}">${G.c ? "Condomínio" : "Bairro"} neste grupo</button></div>`).join("") || `<div class="vazio">Nenhum local de entrega. Toque em Novo grupo.</div>`;
 }
 async function salvaBF() {
   leBF(); const err = t => { $("#gbErr").textContent = t; }, out = [], vistos = new Set();
@@ -573,14 +615,34 @@ async function salvaBF() {
   }
   if (!out.length) return err("Deixe pelo menos um local de entrega.");
   const m = clone(M); m.locais = out; const b = $("#gbSalva"); b.disabled = true;
-  if (await salvaMenu(m, "✔ Bairros e taxas salvos: o cardápio já mostra")) { BF = null; abreBair(); }
+  if (await salvaMenu(m, "Bairros e taxas salvos: o cardápio já mostra")) { BF = null; abreBair(); }
   b.disabled = false;
 }
 
 /* =====================================================================
    FINANCEIRO (o financeiro completo do D'Mãe, dentro do painel)
    ===================================================================== */
-function abreFin() { const f = $("#gfFrame"); if (!f.src) f.src = "financeiro.html?embed=1"; }
+/* o financeiro.html continua o mesmo; aqui só entra uma folha de cores para ele acompanhar o modo claro / escuro do painel */
+const FIN_CLARO = `html.pclaro{--bg:#fff;--panel:#fff;--panel2:#f5f5f5;--line:#e4e4e4;--gold:#c8281b;--light:#141414;--text:#141414;--muted:#646464;--green:#0a7a1c;--red:#b3200f;color-scheme:light}
+.pclaro body{background:#fff!important}.pclaro aside{background:#fff!important;box-shadow:none!important;border-color:#e4e4e4!important}.pclaro .top{background:#fff!important}
+.pclaro .card,.pclaro .box,.pclaro .hero,.pclaro .quick-actions button,.pclaro dialog,.pclaro .ecat,.pclaro .fnome{background:#fff!important;border-color:#e4e4e4!important;box-shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.05)!important;color:#141414!important}
+.pclaro .hero h2,.pclaro .quick-actions b,.pclaro h2,.pclaro h3{color:#141414!important;text-shadow:none!important}.pclaro .quick-actions button{color:#c8281b!important}.pclaro .quick-actions small,.pclaro .period{color:#646464!important}
+.pclaro .eyebrow,.pclaro .hero-tag{color:#8a5f12!important}.pclaro .periods{background:#f5f5f5!important;border-color:#e4e4e4!important}
+.pclaro nav button.active,.pclaro nav button:hover,.pclaro .period.active,.pclaro .cwav{background:#c8281b!important;color:#fff!important}
+.pclaro input,.pclaro select,.pclaro textarea{background:#fff!important;color:#141414!important;border-color:#dcdcdc!important}.pclaro .track{background:#ececec!important}.pclaro .btn:not(.secondary):not(.ghost):not(.alt){color:#fff}.pclaro .chart-legend,.pclaro .chart-foot{color:#646464!important}`;
+const FIN_ESCURO = `html:not(.pclaro){--bg:#000;--panel:#000;--panel2:#141414;--line:#2c2c2c;--gold:#c8281b;--light:#fff;--text:#fff;--muted:#a6a6a6;color-scheme:dark}
+html:not(.pclaro) body,html:not(.pclaro) aside,html:not(.pclaro) .top{background:#000!important;box-shadow:none!important}
+html:not(.pclaro) :is(.card,.box,.hero,.quick-actions button,dialog,.ecat,.fnome){background:#000!important;border-color:#2c2c2c!important;box-shadow:none!important;color:#fff!important}
+html:not(.pclaro) :is(.hero h2,h2,h3,.quick-actions b){color:#fff!important;text-shadow:none!important}html:not(.pclaro) .quick-actions button{color:#ff6b6b!important}html:not(.pclaro) :is(.quick-actions small,.period,.chart-legend,.chart-foot){color:#a6a6a6!important}
+html:not(.pclaro) .periods{background:#141414!important;border-color:#2c2c2c!important}html:not(.pclaro) :is(nav button.active,nav button:hover,.period.active,.cwav){background:#c8281b!important;color:#fff!important}
+html:not(.pclaro) :is(input,select,textarea){background:#000!important;color:#fff!important;border-color:#2c2c2c!important}html:not(.pclaro) .track{background:#262626!important}html:not(.pclaro) .btn:not(.alt){color:#fff}`;
+function temaFin() {
+  try { const d = $("#gfFrame").contentDocument; if (!d || !d.head || !d.querySelector("aside")) return;
+    if (!d.getElementById("pclaroCss")) { const s = d.createElement("style"); s.id = "pclaroCss"; s.textContent = FIN_CLARO + FIN_ESCURO + "@media(min-width:700px){.embed nav{flex-wrap:wrap}}.embed nav button{padding:11px 10px}"; d.head.appendChild(s); }
+    d.documentElement.classList.toggle("pclaro", document.body.classList.contains("claro")); } catch (e) { }
+}
+new MutationObserver(temaFin).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+function abreFin() { const f = $("#gfFrame"); if (!f.src) { f.onload = temaFin; f.src = "financeiro.html?embed=1"; } else temaFin(); }
 
 /* =====================================================================
    CONTADOR / IR
@@ -657,14 +719,15 @@ $("#gtMes").onchange = desenhaCont; $("#gtAno").onchange = desenhaCont;
 $("#gtPdf").onclick = pdfRel; $("#gtCsv").onclick = csvRel;
 
 /* ---------- abrir cada tela ---------- */
-const ABRE = { gcard: abreCard, gbair: () => { carregaBase().catch(() => {}); abreBair(); }, gfin: abreFin, gcont: abreCont };
+setTimeout(() => carregaBase().then(() => { if (typeof desenhaRes === "function") desenhaRes(); }).catch(() => {}), 2500); /* fotos do cardápio para o resumo do dia */
+const ABRE = { gcard: abreCard, gloja: abreLoja, gbair: () => { carregaBase().catch(() => {}); abreBair(); }, gfin: abreFin, gcont: abreCont };
 
 /* ---------- cliques ---------- */
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   /* cardápio */
   if (d.gpe != null) { formPrato(+d.gpe); return; }
-  if (d.gpo != null) { if (naoPronto()) return; const m = clone(M), p = m.pratos[+d.gpo]; if (!p) return; p.oculto = !p.oculto; if (!p.oculto) delete p.oculto; salvaMenu(m, p.oculto ? `🙈 ${p.n} saiu do cardápio` : `👁️ ${p.n} voltou para o cardápio`); return; }
+  if (d.gpo != null) { if (naoPronto()) return; const m = clone(M), p = m.pratos[+d.gpo]; if (!p) return; p.oculto = !p.oculto; if (!p.oculto) delete p.oculto; salvaMenu(m, p.oculto ? `${p.n} saiu do cardápio` : `${p.n} voltou para o cardápio`); return; }
   if (d.pm && FP) { leFP(); FP.modo = d.pm; desenhaFP(); return; }
   if (d.gtr != null && FP) { leFP(); FP.tam.splice(+d.gtr, 1); if (!FP.tam.length) FP.tam.push(["", "", ""]); desenhaFP(); return; }
   if (d.ggdel != null && GF) { leGF(); if (GF.gs[+d.ggdel][1].some(x => String(x[0]).trim()) && !confirm("Tirar este grupo inteiro do cardápio?")) return; GF.gs.splice(+d.ggdel, 1); desenhaGF(); return; }
@@ -682,16 +745,16 @@ document.addEventListener("click", e => {
     case "gcPromo": case "gcPromo2": abrePromo(-1); return;
     case "gySalvaPr": salvaPromo(); return;
     case "gyTiraPr": if (PF2 && PF2.k >= 0) tiraPromo(PF2.k); return;
-    case "gbPag": case "gcPag": abrePag(); return;
+    case "gcPag": abrePag(); return;
     case "gySalva": salvaPag(); return;
     case "gcBeb": case "gcBeb2": abreGrupos("bebidas"); return;
     case "gcSob": case "gcSob2": abreGrupos("sobremesas"); return;
     case "gcExt": case "gcExt2": abreExtras(); return;
-    case "gcLoja": abreLoja(); return;
+
     case "gfRm": if (FP) { leFP(); FP.fotoNova = ""; FP.removeFoto = true; desenhaFP(); } return;
     case "gpMaisT": if (FP) { leFP(); FP.tam.push(["", "", ""]); desenhaFP(); } return;
     case "gpSalva": salvaPrato(); return;
-    case "gpDel": if (FP && FP.i >= 0 && confirm(`Excluir "${M.pratos[FP.i].n}" do cardápio?\n\nSe for só por um tempo, use 🙈 Ocultar.`)) { const m = clone(M), img = m.pratos[FP.i].img; const nm = m.pratos[FP.i].n; m.pratos.splice(FP.i, 1); if (Array.isArray(m.promos)) m.promos = m.promos.filter(x => x.n !== nm); salvaMenu(m, "🗑️ Prato excluído").then(ok => { if (ok) { fechaM(); API.apagarFoto(img).catch(() => {}); } }); } return;
+    case "gpDel": if (FP && FP.i >= 0 && confirm(`Excluir "${M.pratos[FP.i].n}" do cardápio?\n\nSe for só por um tempo, use Ocultar.`)) { const m = clone(M), img = m.pratos[FP.i].img; const nm = m.pratos[FP.i].n; m.pratos.splice(FP.i, 1); if (Array.isArray(m.promos)) m.promos = m.promos.filter(x => x.n !== nm); salvaMenu(m, "Prato excluído").then(ok => { if (ok) { fechaM(); API.apagarFoto(img).catch(() => {}); } }); } return;
     case "ggAdd": if (GF) { leGF(); GF.gs.push(["", [["", "", ""]]]); desenhaGF(); } return;
     case "ggSalva": salvaGF(); return;
     case "exAdd": if (EX) { leEX(); EX.acomp.push({ nome: "Opção " + (EX.acomp.length + 1), itens: "", fds: false }); desenhaEX(); } return;
@@ -706,7 +769,7 @@ document.addEventListener("change", async e => {
     const f = e.target.files && e.target.files[0]; if (!f) return; leFP();
     try { FP.fotoNova = await reduzFoto(f); FP.removeFoto = false; desenhaFP(); } catch (er) { alert(er.message); }
   }
-  if (e.target.id === "gpS" && FP) { leFP(); desenhaFP(); }
+  if ((e.target.id === "gpS" || e.target.id === "gpE12" || e.target.classList.contains("gpOp")) && FP) { const y = $("#gMdl .bx").scrollTop; leFP(); desenhaFP(); $("#gMdl .bx").scrollTop = y; }
   if (e.target.id === "gyPr" && PF2) { PF2.x = { n: e.target.value, precos: [] }; desenhaPromo(); }
 });
 

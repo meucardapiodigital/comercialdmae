@@ -529,9 +529,9 @@ $("#fdsTxt").textContent=FDS?"Disponíveis hoje! Aproveite.":"Disponíveis somen
 PRATOS.forEach((p,i)=>{ if(p.offPlan===undefined) p.offPlan=!!p.off; p.off=p.offPlan||!!OFF["Pratos|"+p.n]; p.id="p"+i; p.tipo=p.tipo||(p.s==="dia"?"dia":"esp"); p.fdsLock=p.s==="fds"&&!FDS; p.lock=p.fdsLock||!!p.off; p.tams=p.tam||[["Prato",p.p]]; p.min=Math.min(...p.tams.map(t=>t[1])); });
 dishHTML=(p,i)=>`<button class="dish reveal${p.lock?" lock":""}" style="--d:${(i%3)*.06}s" data-open="${p.id}">
   <div class="ph"><img src="${fotoDe(p.img)}" alt="${esc(p.n)}" loading="lazy" decoding="async"></div>
-  <div class="tx"><h3>${esc(p.n)}</h3><div class="ds">${esc(p.d||(p.tipo==="dia"?"Com acompanhamentos e até 2 opcionais":""))}</div>
+  <div class="tx"><h3>${esc(p.n)}</h3><div class="ds">${esc(p.d||(p.tipo==="dia"&&!p.esc12&&p.opcU===undefined?"Com acompanhamentos e até 2 opcionais":""))}</div>
   <div class="rw"><span class="pr">${brl(p.min)}</span><span class="go">${p.off?"Esgotado hoje":p.lock?"Só fim de semana":"Escolher →"}</span></div></div>
-  ${p.lock?"":p.s==="fds"?`<span class="wk">Hoje!</span>`:""}</button>`;
+  ${p.lock?"":p.s==="fds"?`<span class="wk">Hoje!</span>`:p.s==="dia"&&p.tag?`<span class="wk">${esc(p.tag)}</span>`:""}</button>`;
 bigHTML=p=>`<button class="big reveal${p.lock?" lock":""}" data-open="${p.id}"><div class="im"><img src="${fotoDe(p.img)}" alt="${esc(p.n)}" loading="lazy" decoding="async"><div class="glow"></div>
   ${p.tag||p.off?`<span class="tag">${esc(p.off?"Esgotado hoje":p.lock?"Sáb · Dom · Feriados":p.tag)}</span>`:""}<div class="tt"><h3>${esc(p.n)}</h3><p>${esc(p.d||"")}</p></div></div>
   <div class="bt"><span class="pr">${p.tams.length>1?"<small>a partir de</small>":""}${brl(p.min)}</span><span class="go">${p.off?"Esgotado hoje":p.lock?"Só fim de semana":"Ver opções →"}</span></div></button>`;
@@ -620,25 +620,29 @@ if(REDUZ||sessionStorage.getItem("dmae_intro")) { intro.remove(); gone=true; } e
 
 /* ======================= detalhe ======================= */
 let CUR=null,SEL={},Q=1;
-const acEsg=a=>!!OFF["Acompanhamentos|"+a.nome], acOff=a=>acEsg(a)||(a.fds&&!FDS), acPrim=()=>(ACOMP.find(a=>!acOff(a))||{}).id||null;
+const acEsg=a=>!!OFF["Acompanhamentos|"+a.nome], acOff=a=>acEsg(a)||(a.fds&&!FDS), acDe=p=>{ const l=p&&Array.isArray(p.acs)?ACOMP.filter(a=>p.acs.some(n=>nk(n)===nk(a.nome))):[]; return l.length?l:ACOMP; },   /* acs = opções marcadas no prato; sem isso, todas */
+  acPrim=()=>(acDe(CUR&&CUR.k==="p"?CUR.p:null).find(a=>!acOff(a))||{}).id||null;
 /* prato com tamanhos: mostra Opção 1/2 + opcionais só nos tamanhos da coluna "escolhe opção 1 ou 2" (SIM = todos) */
-const usaOp=p=>{ if(p.tipo==="dia") return true; const v=String(p.esc12||"").trim(), k=nk(v); if(!v||k==="nao"||k==="n") return false; if(["sim","s","x","todas","todos"].includes(k)) return true; const t=p.tams[SEL.t]; return !!t&&lista(v).some(x=>nk(x)===nk(t[0])); };
+/* esc12 = SIM, NÃO ou a lista de tamanhos; prato do dia sem nada marcado continua com as opções */
+const usaOp=p=>{ if(Array.isArray(p.esc12)){ const t=p.tams[SEL.t]; return !!t&&p.esc12.some(x=>nk(x)===nk(t[0])); } if(p.tipo==="dia"&&!p.esc12) return true; const v=String(p.esc12||"").trim(), k=nk(v); if(!v||k==="nao"||k==="n") return false; if(["sim","s","x","todas","todos"].includes(k)) return true; const t=p.tams[SEL.t]; return !!t&&lista(v).some(x=>nk(x)===nk(t[0])); };
+/* opcU = opcionais quando o prato mostra Opção 1/2 (padrão 2) · opc = nos outros casos · por = mostrar porções extras (padrão: quando tem opcionais) */
+const qOpc=(p,uo)=>uo?(p.opcU===undefined?2:+p.opcU||0):(+p.opc||0), temPor=(p,n)=>p.por===undefined?n>0:!!p.por;
 const porTot=()=>Object.values(SEL.por||{}).reduce((a,v)=>a+(v||0),0);
 function openP(id){ const p=PRATOS.find(x=>x.id===id); if(!p) return; CUR={k:"p",p}; SEL={t:0,a:null,o:[],x:[],pt:"",por:{}}; SEL.a=acPrim(); Q=1;
   $("#dImg").src=fotoDe(p.img); drawP(); show("#det"); $("#sbar").classList.add("show"); }
 function openS(id){ const s=SIMPLES[id]; CUR={k:"s",s,id}; SEL={f:s.fl?s.fl[0]:""}; Q=1; $("#dImg").src=""; drawS(); show("#det"); $("#sbar").classList.add("show"); }
-function drawP(){ const p=CUR.p, uo=usaOp(p), nOpc=uo?2:(p.opc||0), semAc=uo&&!ACOMP.some(a=>a.id===SEL.a&&!acOff(a)), falta=nOpc&&!SEL.o.length?1:0, comp=!p.fixoSo&&p.fixoSo!==undefined?SEL.t===0:true;
+function drawP(){ const p=CUR.p, uo=usaOp(p), nOpc=qOpc(p,uo), semAc=uo&&!ACOMP.some(a=>a.id===SEL.a&&!acOff(a)), falta=nOpc&&!SEL.o.length?1:0, comp=!p.fixoSo&&p.fixoSo!==undefined?SEL.t===0:true;
   $(".sheet#det .hi").style.display="";
   $("#dC").innerHTML=`<h2>${esc(p.n)}</h2><p class="dsc">${esc(p.d||"")}</p>
   ${p.off?`<div class="notice">Este prato acabou por hoje.</div>`:p.fdsLock?`<div class="notice">Este prato sai somente aos sábados, domingos e feriados.</div>`:""}
   ${p.tams.length>1?`<div class="blk"><h4>Escolha a opção <span class="req">Obrigatório</span></h4><div class="ops">${p.tams.map((t,i)=>`<button class="op${SEL.t===i?" on":""}" data-t="${i}"><span class="l"><span class="rd"></span><b>${esc(t[0])}</b></span><span class="p">${brl(t[1])}</span></button>`).join("")}</div></div>`:""}
-  ${uo?`<div class="blk"><h4>Acompanhamento <span class="req">Escolha 1</span></h4><div class="ops">${ACOMP.map(a=>{ const esg=acEsg(a), off=acOff(a);
+  ${uo?`<div class="blk"><h4>Acompanhamento <span class="req">Escolha 1</span></h4><div class="ops">${acDe(p).map(a=>{ const esg=acEsg(a), off=acOff(a);
      return `<button class="op${SEL.a===a.id?" on":""}" data-a="${a.id}" ${off?"disabled":""}><span class="l"><span class="rd"></span><span><b>${a.nome}</b><small>${a.itens}${esg?" · esgotado hoje":off?" · só sáb, dom e feriados":""}</small></span></span></button>`; }).join("")}</div>
      ${p.extra?`<div class="fix" style="margin-top:10px">${lista(p.extra).map(x=>`<div>${esc(x)}</div>`).join("")}</div>`:""}</div>`:""}
   ${p.tams[SEL.t][2]||p.fixo&&(p.fixoSo===undefined||SEL.t===0)?`<div class="blk"><h4>Acompanha</h4><div class="fix">${lista(p.tams[SEL.t][2]||p.fixo).map(x=>`<div>${esc(x)}</div>`).join("")}</div></div>`:""}
-  ${nOpc?`<div class="blk"><h4>Opcionais — escolha 1 ou ${nOpc} <span class="${falta?"req":"ok"}">${SEL.o.length}/${nOpc}${falta?"":" ✓"}</span></h4><div class="chips">${OPCIONAIS.filter(o=>!OFF["Opcionais|"+o]).map(o=>{ const on=SEL.o.includes(o);
+  ${nOpc?`<div class="blk"><h4>Opcionais — escolha ${nOpc===1?"1":nOpc===2?"1 ou 2":"de 1 a "+nOpc} <span class="${falta?"req":"ok"}">${SEL.o.length}/${nOpc}${falta?"":" ✓"}</span></h4><div class="chips">${OPCIONAIS.filter(o=>!OFF["Opcionais|"+o]).map(o=>{ const on=SEL.o.includes(o);
      return `<button class="ck${on?" on":""}" data-o="${esc(o)}" ${!on&&SEL.o.length>=nOpc?"disabled":""}>${esc(o)}</button>`; }).join("")}</div></div>`:""}
-  ${nOpc?`<div class="blk">
+  ${temPor(p,nOpc)?`<div class="blk">
      ${PORCOES.filter(([n])=>!OFF["Porcoes|"+n]).length?`<h4 style="margin-top:16px">Porções <span>opcional</span></h4>
      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${PORCOES.filter(([n])=>!OFF["Porcoes|"+n]).map(([n,ic])=>`<button class="ck${SEL.pt===n?" on":""}" data-pt="${esc(n)}" style="display:block;text-align:center;line-height:1.3;padding:11px 8px"><span style="display:block;white-space:nowrap">${ic} ${esc(n)}</span><small style="display:block;opacity:.8;font-size:11.5px">${SEL.por[n]?brl(SEL.por[n]):"toque para escolher"}</small></button>`).join("")}</div>
      ${SEL.pt?`<p style="color:var(--muted);font-size:13px;margin:10px 0 8px">Valor da porção de ${esc(SEL.pt.toLowerCase())}:</p><div class="chips">${VALORES_PORCAO.map(v=>`<button class="ck${SEL.por[SEL.pt]===v?" on":""}" data-pv="${v}">${brl(v)}</button>`).join("")}</div>`:""}`:""}</div>`:""}
@@ -660,7 +664,7 @@ $("#qp").onclick=()=>{Q=Math.min(20,Q+1); const ob=$("#dObs"); if(ob) SEL.obs=ob
 $("#qm").onclick=()=>{Q=Math.max(1,Q-1); const ob=$("#dObs"); if(ob) SEL.obs=ob.value; CUR.k==="p"?drawP():drawS();};
 let CART=[];
 $("#addB").onclick=()=>{ if(!ABERTO) return; let item;
-  if(CUR.k==="p"){ const p=CUR.p, uo=usaOp(p), nOpc=uo?2:(p.opc||0); if(p.lock) return; if(uo&&!ACOMP.some(a=>a.id===SEL.a&&!acOff(a))) return;
+  if(CUR.k==="p"){ const p=CUR.p, uo=usaOp(p), nOpc=qOpc(p,uo); if(p.lock) return; if(uo&&!ACOMP.some(a=>a.id===SEL.a&&!acOff(a))) return;
     if(nOpc&&SEL.o.length<1){ $(".chips")?.scrollIntoView({behavior:"smooth",block:"center"}); return; }
     const t=p.tams[SEL.t], det=[]; if(p.tams.length>1) det.push(t[0]); if(t[2]) det.push("Acompanha: "+t[2]);
     if(uo){ const a=ACOMP.find(x=>x.id===SEL.a); det.push(`${a.nome}: ${a.itens}`); }
