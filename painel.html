@@ -576,6 +576,20 @@ body.sbMin .sbh .lgi{width:54px;height:auto}body.sbMin:not(.claro) .lgimg img{pa
 #kpQ{padding:20px 28px 0}#kpQ .hh{align-items:center}#kpQ .kpis{padding:0}#hist .hh{align-items:center}#hist.fechd{padding-bottom:4px}
 @media(max-width:1180px){#hist .hh>:first-child{flex:1;min-width:0}#hist .hh .ih{order:2;flex:1 1 100%;justify-content:flex-start}}
 @media(max-width:900px){#kpQ{padding:18px 14px 0}.bl .bh2 h3{flex:1}.b-t .bh2 .vsw{order:2;margin:0}#mesasQ .mleg{order:2;flex:1 1 100%}#mPlacas{order:3}}
+/* motoboys: cartões (miniatura ou lista) e a carteira de cada um */
+.mgr{display:grid;gap:14px}.mgr.mini{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.mbc{display:flex;width:100%;border:1px solid var(--ln2);border-radius:18px;background:var(--cbg);color:var(--tx);box-shadow:var(--sh);text-align:center;transition:border-color .15s}.mbc:hover{border-color:#c8281b}
+.mini .mbc{flex-direction:column;align-items:center;gap:4px;padding:20px 16px 16px}.mgr:not(.mini){gap:10px}.mgr:not(.mini) .mbc{align-items:center;gap:14px;padding:12px 16px;text-align:left}
+.mav{width:54px;height:54px;flex:none;border-radius:50%;overflow:hidden;background:#c8281b;color:#fff;display:grid;place-items:center;font-weight:800;font-size:22px}.mav img{width:100%;height:100%;object-fit:cover;display:block}.mini .mav{width:104px;height:104px;font-size:40px;margin-bottom:8px}.mav.sem{background:var(--cbg2);color:var(--mu);border:1px dashed var(--ln2)}
+.mbn{min-width:0;overflow-wrap:anywhere}.mbn b{display:block;font-size:17px;font-weight:800}.mbn small{color:var(--mu);font-size:13.5px}.mgr:not(.mini) .mbn{flex:1}
+.mbx{display:flex;gap:8px}.mini .mbx{width:100%;margin-top:12px}.mbx span{flex:1;padding:9px 10px;border-radius:12px;background:var(--cbg2);white-space:nowrap}.mgr:not(.mini) .mbx span{min-width:108px}.mbx small{display:block;font-size:12px;color:var(--mu)}.mbx b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
+.mvz{margin-bottom:14px}.cth{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}.cth .mav{width:84px;height:84px;font-size:34px}.cth h2{font-size:24px;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}.cth small{color:var(--mu);font-size:14.5px}.cth .ih{margin:0}
+.ctt{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:12px;margin-bottom:18px}.ctt div{padding:16px 18px;border-radius:16px;background:var(--cbg2)}.ctt small{display:block;font-size:13.5px;color:var(--mu);margin-bottom:3px}.ctt b{font-size:25px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}.ctt .tx{background:#c8281b;color:#fff}.ctt .tx small{color:#fff}.ctt .tx b{font-size:32px}
+.ctl{border:1px solid var(--ln2);border-radius:18px;background:var(--cbg);overflow:hidden}.cte{display:grid;grid-template-columns:minmax(0,1fr) 130px 110px auto;gap:14px;align-items:center;padding:14px 18px;border-top:1px solid var(--ln2);font-size:14.5px}.cte:first-child{border-top:0}.cte b{display:block}.cte small{display:block;color:var(--mu);font-size:13px;line-height:1.5}.cte .v{text-align:right;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}.cte .v small{font-weight:600}.cte .bt{display:flex;gap:6px}.ctf{display:flex;justify-content:space-between;gap:14px;padding:16px 18px;border-top:2px solid var(--ln2);font-size:17px;font-weight:800}
+.cte.nao .v{color:var(--mu)}.mbf{display:flex;align-items:center;gap:16px;margin:8px 0 6px}.mbf .mav{width:96px;height:96px;font-size:38px}.mbf>div{display:flex;flex-wrap:wrap;gap:8px}.mbf label{cursor:pointer;position:relative;overflow:hidden}.mbf input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.mes{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--ln2)}.mes:first-child{border-top:0}.mes .mbn{flex:1}.mes button{padding:11px 14px;border-radius:11px;font-weight:700;font-size:13.5px;border:1px solid var(--ln2)}.mes .ev{background:#0a8f1e;color:#fff;border-color:#0a8f1e}
+@media(max-width:900px){.mgr.mini{grid-template-columns:1fr 1fr;gap:10px}.mini .mav{width:80px;height:80px;font-size:32px}.mini .mbc{padding:14px 10px 12px}.mini .mbx{flex-direction:column;gap:6px}.mgr:not(.mini) .mbc{flex-wrap:wrap}.mgr:not(.mini) .mbx{width:100%}.ctt{grid-template-columns:1fr 1fr}.ctt .tx{grid-column:1/-1}.cte{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}.cte .bt{grid-column:1/-1}.cte .bt button{flex:1}.mes{flex-wrap:wrap}.mes button{flex:1}.mes .mbn{flex:1 1 60%}}
+#mMb{z-index:9999}
 </style>
 </head>
 <body class="claro">
@@ -659,8 +673,7 @@ body.sbMin .sbh .lgi{width:54px;height:auto}body.sbMin:not(.claro) .lgimg img{pa
       <div id="iLista"><div class="vazio">Carregando itens…</div></div>
     </section>
     <section id="moto" class="vw">
-      <div class="ih"><input type="date" id="mData" aria-label="Dia"><button class="tb vm" id="mNovo">Cadastrar motoboy</button></div>
-      <div class="inf">Toque em <b>Enviar ao motoboy</b> no pedido para registrar quem levou. Aqui você confere cada entrega, como o cliente pagou e quanto o motoboy tem que trazer.</div>
+      <div class="ih" id="mBarra"><input type="date" id="mData" aria-label="Dia"><div class="vsw" role="group" aria-label="Como ver os motoboys"><button data-mvm="mini">Miniatura</button><button data-mvm="lista">Lista</button></div><button class="tb vm" id="mNovo">Cadastrar motoboy</button></div>
       <div id="mRes"></div><div id="mLista"></div>
     </section>
   </main>
@@ -708,11 +721,16 @@ body.sbMin .sbh .lgi{width:54px;height:auto}body.sbMin:not(.claro) .lgimg img{pa
     <details class="edav"><summary>➕ Item avulso (nome e preço)</summary><div class="edavf"><input id="edAvN" placeholder="Nome do item"><input id="edAvP" inputmode="decimal" placeholder="Preço"><button id="edAvB">Adicionar</button></div></details></div>
   <div class="edtot"><span>Novo total</span><b id="edTot">R$ 0,00</b></div><small id="edAntes" class="edan"></small>
   <div class="cpgr"><small></small><button id="edSalva">💾 Salvar alteração</button></div></div></div>
+<div id="mMb" class="mdl"><div class="bx"><div class="mh"><h3 id="mbT">Cadastrar motoboy</h3><button class="xx" data-fecha="mMb" aria-label="Fechar">✕</button></div>
+  <div class="mbf"><span id="mbPv"></span><div><label class="tb vm">Escolher foto<input type="file" accept="image/*" id="mbFile"></label><button class="tb" type="button" id="mbTira">Tirar foto</button></div></div>
+  <div class="gfm"><label for="mbNome">Nome</label><input id="mbNome" maxlength="40" placeholder="Ex.: Samuel" autocomplete="off"><label for="mbTel">WhatsApp com DDD</label><input id="mbTel" type="tel" inputmode="tel" placeholder="92 9 9999-9999" autocomplete="off"></div>
+  <div class="gerr" id="mbErr"></div>
+  <div class="gfb"><button class="big" id="mbSalva">Salvar motoboy</button><button class="tb" id="mbDel">Excluir motoboy</button></div>
+  <p class="mp" style="margin-top:12px">O cadastro (nome, foto e número) fica salvo neste aparelho. As entregas ficam salvas nos pedidos.</p></div></div>
 <div id="mMoto" class="mdl"><div class="bx"><div class="mh"><h3 id="mmT">Motoboys</h3><button class="xx" data-fecha="mMoto" aria-label="Fechar">✕</button></div>
   <div class="zmode">Abrir o WhatsApp no: <button data-zm="app">💻 Aplicativo</button><button data-zm="web">🌐 WhatsApp Web</button></div>
   <div id="mmLista"></div>
-  <div class="mmf"><small>Cadastrar motoboy</small><input id="mmNome" placeholder="Nome (ex.: João)"><input id="mmTel" type="tel" inputmode="tel" placeholder="WhatsApp com DDD (ex.: 92 9 9999-9999)"><button id="mmSalva">➕ Salvar motoboy</button></div>
-  <p class="mp" style="margin-top:12px">A lista de motoboys fica salva neste aparelho. As entregas de cada um ficam salvas nos pedidos e aparecem em qualquer aparelho.</p></div></div>
+  <div class="gfb"><button class="tb" id="mmNovo">Cadastrar outro motoboy</button></div></div></div>
 <div class="salvo" id="salvo">✔ Cardápio atualizado</div>
 <div id="mEnt"><div class="bx"><h3>🛵 WhatsApp do entregador</h3><p>Os pedidos são enviados para este número com o endereço e a localização do cliente. Fica salvo neste aparelho até você apagar ou trocar.</p>
   <div id="eAtual"></div><input id="eNum" type="tel" inputmode="tel" placeholder="(92) 9 9999-9999">
@@ -1197,12 +1215,6 @@ function mandaMoto(p,m){ abreZap(m.tel,msgZap(p));
   p.entregador=m.nome; p.hist={...(p.hist||{}),enviado:Date.now()}; fechaM("mMoto"); MZ=null; toastS(`🛵 Pedido #${p.num} enviado para ${m.nome}`);
   if(VIEW==="pedidos") desenhaHist(); if(VIEW==="moto") desenhaMoto(); }
 function enviaZap(p){ abreMoto(p); }
-$("#mmSalva").onclick=()=>{ const nome=$("#mmNome").value.trim(); let d=$("#mmTel").value.replace(/\D/g,""); if(d.startsWith("55")&&d.length>11) d=d.slice(2);
-  if(!nome){ alert("Digite o nome do motoboy."); $("#mmNome").focus(); return; }
-  if(d.length<10||d.length>11){ alert("Digite o WhatsApp com DDD. Ex.: (92) 9 9999-9999"); $("#mmTel").focus(); return; }
-  const l=motos(); l.push({id:"m"+Date.now().toString(36),nome,tel:d,dia:hojeISO()}); salvaMotos(l); $("#mmNome").value=""; $("#mmTel").value=""; desenhaMM(); if(VIEW==="moto") desenhaMoto(); toastS(`✔ ${nome} cadastrado`); };
-$("#mmTel").onkeydown=e=>{ if(e.key==="Enter") $("#mmSalva").click(); };
-
 /* ---- 🗂️ pedidos feitos (2ª via) ---- */
 function via(p){ const h=p.hist||{}, tl=Object.keys(ETQ).filter(k=>h[k]).map(k=>`<span>${ETQ[k]} ${hm(h[k])}</span>`).join("");
   return `<div class="via"><div class="vh"><b>#${esc(p.num)}</b><span class="md2 ${esc(p.modo)}">${TIPO(p)}</span><span class="st2 s-${esc(p.status)}">${esc(STATUS[p.status]?STATUS[p.status].t:p.status)}</span><span class="hr2">${hm(p.criado)}</span></div>
@@ -1223,24 +1235,11 @@ function desenhaHist(){ const d=$("#hData").value, base=d===hojeISO()?PED:HISTD,
 $("#bHist").onclick=()=>mostra(VIEW==="pedidos"?"pedidos":"hist"); $("#hVolta").onclick=()=>mostra("pedidos");
 $("#hData").onchange=carregaHist; $("#hBusca").oninput=desenhaHist; $("#hModo").onchange=desenhaHist;
 
-/* ---- 🛵 entregas por motoboy ---- */
-const linhaEnt=p=>`<div class="ir le"><div class="nm"><b>#${esc(p.num)} · ${esc(p.cliente.nome)} · ${R(p.total)}</b><small>${p.end?`📍 ${esc(p.end.rua)}${p.end.num?", "+esc(p.end.num):""} — ${esc(p.end.bairro)} · `:""}${p.hist&&p.hist.enviado?`enviado ${hm(p.hist.enviado)} · `:""}${esc(STATUS[p.status]?STATUS[p.status].t:p.status)}</small></div>${p.end&&p.end.loc?`<a class="sm2" target="_blank" href="${esc(p.end.loc)}" title="Ver localização">🗺️</a>`:""}<button class="sm2" data-hz="${p.id}" title="Enviar ao motoboy">💬</button><button class="sm2" data-via="${p.id}" title="Imprimir 2ª via">🖨️</button></div>`;
-async function carregaMoto(){ const d=$("#mData").value||hojeISO(); $("#mData").value=d; $("#mData").max=hojeISO(); $("#mRes").textContent="Carregando…";
+/* ---- entregas por motoboy (a tela fica no fim do arquivo) ---- */
+async function carregaMoto(){ const d=$("#mData").value||hojeISO(); $("#mData").value=d; $("#mData").max=hojeISO();
   try{ MOTOD=await pedidosDoDia(d); }catch(e){ $("#mRes").textContent=ERRO(e); $("#mLista").innerHTML=""; return; } desenhaMoto(); }
-function desenhaMoto(){ const d=$("#mData").value, base=d===hojeISO()?PED:MOTOD, ent=base.filter(p=>p.modo==="entrega"&&p.status!=="cancelado"), l=motos(), g={};
-  ent.forEach(p=>{ const k=p.entregador||""; (g[k]=g[k]||[]).push(p); });
-  const nomes=[...new Set([...l.map(m=>m.nome),...Object.keys(g).filter(Boolean)])];
-  const com=ent.filter(p=>p.entregador).length;
-  $("#mRes").innerHTML=`<b>${ent.length}</b> entrega(s) em ${dataBR(d)} · <b>${com}</b> com motoboy registrado`;
-  const bloco=(titulo,sub,ps,extra)=>{ const tot=ps.reduce((a,p)=>a+p.total,0), tx=ps.reduce((a,p)=>a+(+p.taxa||0),0);
-    return `<div class="grp mg"><h3><span>${titulo}${sub?`<small>${sub}</small>`:""}</span><span class="mc"><b>${ps.length}</b>entrega${ps.length===1?"":"s"}</span></h3>
-      ${extra?`<div class="ms">${extra}</div>`:ps.length?`<div class="ms">Total dos pedidos: <b>${R(tot)}</b>${tx?` · taxas de entrega: <b>${R(tx)}</b>`:""}</div>`:""}
-      ${ps.sort((a,b)=>a.criado-b.criado).map(linhaEnt).join("")||`<div class="vazio">Nenhuma entrega nesse dia.</div>`}</div>`; };
-  $("#mLista").innerHTML=(nomes.map(n=>{ const m=l.find(x=>x.nome===n); return bloco("🛵 "+esc(n),"",g[n]||[]); }).join("")
-    +(g[""]?bloco("❔ Sem motoboy registrado","",g[""],"Entregas que ainda não foram enviadas pelo botão 💬. Toque no 💬 para escolher o motoboy."):""))
-    ||`<div class="vazio">Nenhum motoboy cadastrado e nenhuma entrega nesse dia.<br>Toque em ➕ Cadastrar para adicionar os motoboys.</div>`; }
-$("#bMoto").onclick=()=>mostra(VIEW==="moto"?"pedidos":"moto"); $("#mVolta").onclick=()=>mostra("pedidos"); $("#mNovo").onclick=()=>abreMoto();
-$("#mData").onchange=carregaMoto;
+function desenhaMoto(){}
+$("#mVolta").onclick=()=>mostra("pedidos"); $("#mData").onchange=carregaMoto;
 
 /* ---- atualiza as telas abertas quando chega/muda pedido ---- */
 window.posDesenha=()=>{ if(VIEW==="pedidos"&&$("#hData").value===hojeISO()) desenhaHist(); if(VIEW==="moto"&&$("#mData").value===hojeISO()) desenhaMoto(); };
@@ -1549,29 +1548,61 @@ desenhaHist=()=>{ const d=$("#hData").value||hojeISO(), base=d===hojeISO()?PED:H
   $("#hLista").innerHTML=l.map(via).join("")||`<div class="nada">${q||md||st?"Nenhum pedido com esse filtro.":"Nenhum pedido nesse dia ainda."}</div>`; };
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-pf]"); if(b){ const id=b.dataset.pf; ABERTOS.has(id)?ABERTOS.delete(id):ABERTOS.add(id); desenhaHist(); const n=document.querySelector(`[data-pf="${id}"]`); n&&n.focus({preventScroll:true}); } });
 
-/* ---- motoboys: cadastro do dia e controle das entregas ---- */
-const noDia=m=>m.dia===hojeISO();
-desenhaMM=()=>{ let l=motos(); if(MZ){ const h=l.filter(noDia); if(h.length) l=h; }
-  $("#mmLista").innerHTML=l.length?MZ?l.map(m=>`<button class="mmNome" data-mgo="${m.id}">${esc(m.nome)}<span>Enviar ➜</span></button>`).join("")
-    :l.map(m=>`<div class="mmr"><div><b>${esc(m.nome)}</b><small>${esc(fmtTel(m.tel))}</small></div><button class="dsp${noDia(m)?" lig":""}" data-mdia="${m.id}"><u class="chv"><s></s></u>Trabalha hoje</button><button class="mmDel" data-mdel="${m.id}" title="Excluir" aria-label="Excluir ${esc(m.nome)}">🗑️</button></div>`).join("")
-    :`<div class="vazio">Nenhum motoboy cadastrado ainda. Cadastre abaixo.</div>`; };
-desenhaMoto=()=>{ const d=$("#mData").value||hojeISO(), base=d===hojeISO()?PED:MOTOD, ent=base.filter(p=>p.modo==="entrega"&&p.status!=="cancelado"), l=motos(), g={}, hj=d===hojeISO();
-  ent.forEach(p=>{ const k=p.entregador||""; (g[k]=g[k]||[]).push(p); });
-  const nomes=[...new Set([...l.filter(m=>hj?noDia(m):0).map(m=>m.nome),...Object.keys(g).filter(Boolean)])], soma=ps=>{ const t={Dinheiro:0,Pix:0,"Cartão":0}; ps.forEach(p=>{ const f=porForma(p); for(const k in t) t[k]+=f[k]; }); return t; };
-  const T=soma(ent); $("#mRes").innerHTML=ent.length?`<div class="mtp" style="padding:0 0 16px"><div><small>Entregas do dia</small><b>${ent.length}</b></div><div><small>Dinheiro</small><b>${R(T.Dinheiro)}</b></div><div><small>Pix</small><b>${R(T.Pix)}</b></div><div><small>Cartão</small><b>${R(T["Cartão"])}</b></div><div><small>Taxas de entrega</small><b>${R(ent.reduce((a,p)=>a+(+p.taxa||0),0))}</b></div></div>`:"";
-  const linha=p=>{ const f=formaPag(p.pag), s=ST_LB[p.status]||[p.status,""], tr=numBR(p.troco);
-    return `<div class="ent"><div><b>#${esc(p.num)} · ${esc(p.cliente.nome)}</b><small>${p.end?`${esc(p.end.rua)}${p.end.num?", "+esc(p.end.num):""}, ${esc(p.end.bairro)}`:""}${p.hist&&p.hist.enviado?` · saiu ${hm(p.hist.enviado)}`:""}</small><small><span class="stb ${s[1]}" style="margin-top:5px">${s[0]}</span>${p.acerto?` <b class="ok" style="display:inline">Acertado às ${hm(p.acerto)}</b>`:""}</small></div>
-     <div><b>${esc(f)}</b>${f==="Dinheiro"&&tr>p.total?`<small>Troco levado: ${R(tr-p.total)}</small>`:""}</div><div class="v">${R(p.total)}${p.taxa?`<small>taxa ${R(p.taxa)}</small>`:""}</div>
-     <div class="bt">${p.entregador?`<button class="gx" data-act="${esc(p.id)}">${p.acerto?"Desfazer acerto":"Marcar acerto"}</button>`:`<button class="gx" data-hz="${p.id}">Enviar ao motoboy</button>`}<button class="gx" data-via="${p.id}">Imprimir</button></div></div>`; };
-  const bloco=(n,ps)=>{ const t=soma(ps), m=l.find(x=>x.nome===n), falta=ps.filter(p=>!p.acerto).reduce((a,p)=>a+porForma(p).Dinheiro,0);
-    return `<div class="mtb"><div class="mth"><span class="av">${n?esc(n[0].toUpperCase()):"?"}</span><div><h3>${n?esc(n):"Ainda sem motoboy"}</h3><small>${ps.length} ${ps.length===1?"entrega":"entregas"}${m?" · "+esc(fmtTel(m.tel)):""}</small></div><span class="sp"></span>${m?`<button class="gx" data-wa2="${esc(m.tel)}">Chamar no WhatsApp</button>`:""}</div>
-     ${n&&ps.length?`<div class="mtp"><div class="trz"><small>Falta trazer em dinheiro</small><b>${R(falta)}</b></div><div><small>Dinheiro</small><b>${R(t.Dinheiro)}</b></div><div><small>Pix</small><b>${R(t.Pix)}</b></div><div><small>Cartão</small><b>${R(t["Cartão"])}</b></div><div><small>Taxas das entregas</small><b>${R(ps.reduce((a,p)=>a+(+p.taxa||0),0))}</b></div></div>`:""}
-     ${ps.slice().sort((a,b)=>a.criado-b.criado).map(linha).join("")||`<div class="nada" style="padding:6px 0 22px">Nenhuma entrega ainda.</div>`}</div>`; };
-  $("#mLista").innerHTML=(g[""]?bloco("",g[""]):"")+nomes.map(n=>bloco(n,g[n]||[])).join("")||`<div class="nada">${l.length?"Nenhuma entrega nesse dia.":"Nenhum motoboy cadastrado. Toque em Cadastrar motoboy para começar."}</div>`; };
-document.addEventListener("click",async e=>{ const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
-  if(d.mdia){ const l=motos(), m=l.find(x=>x.id===d.mdia); if(m){ m.dia=noDia(m)?"":hojeISO(); salvaMotos(l); desenhaMM(); if(VIEW==="moto") desenhaMoto(); } }
-  if(d.wa2) abreZap(d.wa2,"");
-  if(d.act){ const p=achar(d.act); if(!p) return; const v=p.acerto?null:Date.now(); try{ await DB.atualizar(p.id,{acerto:v}); [PED,MOTOD].forEach(l=>{ const x=l.find(y=>y.id===p.id); if(x) x.acerto=v; }); desenhaMoto(); }catch(x){ alert(ERRO(x)); } } });
+/* ---- motoboys: cada um com a sua foto e a sua carteira de entregas ---- */
+let MVM="mini", MCART=null, MB=null; try{ MVM=localStorage.getItem("painel_motoboys_ver")||"mini"; }catch(e){}
+const motoDe=(p,l)=>p.entregador||p.entregadorId?l.find(m=>m.id===p.entregadorId)||l.find(m=>nk(m.nome)===nk(p.entregador))||null:null;
+const chaveMoto=(p,l)=>{ const m=motoDe(p,l); return m?"id:"+m.id:p.entregador?"nm:"+nk(p.entregador):""; };
+const avMoto=(m,nome)=>`<span class="mav${m||nome?"":" sem"}">${m&&m.foto?`<img src="${esc(m.foto)}" alt="">`:esc((m&&m.nome||nome||"?")[0].toUpperCase())}</span>`;
+/* só as taxas contam, e só depois que o pedido foi entregue */
+const somaTx=ps=>Math.round(ps.filter(p=>p.status==="entregue").reduce((a,p)=>a+(+p.taxa||0),0)*100)/100;
+const nEnt=n=>n+(n===1?" entrega":" entregas");
+function carteiras(){ const d=$("#mData").value||hojeISO(), hj=d===hojeISO(), l=motos(), g={};
+  (hj?PED:MOTOD).filter(p=>p.modo==="entrega"&&p.status!=="cancelado"&&(p.dia===d||!hj)).forEach(p=>{ const k=chaveMoto(p,l); (g[k]=g[k]||[]).push(p); });
+  const c=l.map(m=>({k:"id:"+m.id,m,nome:m.nome,ps:g["id:"+m.id]||[]}));
+  Object.keys(g).filter(k=>k.startsWith("nm:")).forEach(k=>c.push({k,m:null,nome:g[k][0].entregador,ps:g[k]}));
+  return {d,hj,c,sem:g[""]||[]}; }
+desenhaMoto=()=>{ const {d,hj,c,sem}=carteiras(); $$("[data-mvm]").forEach(b=>{ b.classList.toggle("on",b.dataset.mvm===MVM); b.setAttribute("aria-pressed",b.dataset.mvm===MVM); });
+  if(MCART!==null){ const x=MCART===""?{k:"",m:null,nome:"",ps:sem}:c.find(y=>y.k===MCART); if(x) return desenhaCarteira(x,d,hj); MCART=null; }
+  $("#mNovo").style.display=""; $("#mBarra .vsw").style.display=""; $("#mRes").innerHTML="";
+  const cart=x=>{ const f=x.ps.filter(p=>p.status==="entregue").length; return `<button class="mbc" data-mcart="${esc(x.k)}">${avMoto(x.m,x.nome)}<span class="mbn"><b>${x.nome?esc(x.nome):"Sem motoboy"}</b><small>${x.m?esc(fmtTel(x.m.tel)):x.nome?"Fora do cadastro":"Toque para escolher quem levou"}</small></span><span class="mbx"><span><small>Entregues</small><b>${f}${x.ps.length>f?" de "+x.ps.length:""}</b></span><span><small>Taxas</small><b>${R(somaTx(x.ps))}</b></span></span></button>`; };
+  const t=c.concat(sem.length?[{k:"",m:null,nome:"",ps:sem}]:[]);
+  $("#mLista").innerHTML=t.length?`<div class="mgr ${MVM}">${t.map(cart).join("")}</div>`:`<div class="nada">Nenhum motoboy cadastrado. Toque em Cadastrar motoboy para começar.</div>`; };
+function desenhaCarteira(x,d,hj){ const ok=x.ps.filter(p=>p.status==="entregue"), rua=x.ps.length-ok.length, comb=ok.filter(p=>p.taxaCombinar&&!+p.taxa).length;
+  $("#mNovo").style.display="none"; $("#mBarra .vsw").style.display="none";
+  $("#mRes").innerHTML=`<button class="tb mvz" id="mcVolta">← Todos os motoboys</button><div class="cth">${avMoto(x.m,x.nome)}<div><h2>${x.nome?esc(x.nome):"Sem motoboy"}</h2><small>${x.m?esc(fmtTel(x.m.tel)):x.nome?"Fora do cadastro deste aparelho":"Entregas em que ainda não foi escolhido quem levou"}</small></div><span class="sp"></span>${x.m?`<div class="ih"><button class="tb" data-wa2="${esc(x.m.tel)}">Chamar no WhatsApp</button><button class="tb" data-mbed="${esc(x.m.id)}">Editar cadastro</button></div>`:""}</div>
+    ${x.nome?`<div class="ctt"><div class="tx"><small>Taxas das entregas feitas ${hj?"hoje":"em "+dataBR(d)}</small><b>${R(somaTx(x.ps))}</b></div><div><small>Pedidos entregues</small><b>${ok.length}</b></div><div><small>Ainda não entregues</small><b>${rua}</b></div></div>`:""}`;
+  const linha=p=>{ const s=ST_LB[p.status]||[p.status,""], f=p.status==="entregue", h=p.hist||{}, tx=p.taxaCombinar&&!+p.taxa?"A combinar":R(p.taxa);
+    return `<div class="cte${f?"":" nao"}"><div><b>#${esc(p.num)} · ${esc(p.cliente.nome)}</b><small>${p.end?`${esc(p.end.rua)}${p.end.num?", "+esc(p.end.num):""}, ${esc(p.end.bairro)}`:""}</small></div><div><span class="stb ${s[1]}">${f?"Entregue":s[0]}</span>${f&&h.entregue?`<small>às ${hm(h.entregue)}</small>`:h.enviado?`<small>enviado às ${hm(h.enviado)}</small>`:""}</div><div class="v"><small>Taxa</small>${tx}</div><div class="bt"><button class="gx" data-hz="${esc(p.id)}">${p.entregador?"Trocar motoboy":"Escolher motoboy"}</button><button class="gx" data-via="${esc(p.id)}">Imprimir</button></div></div>`; };
+  $("#mLista").innerHTML=x.ps.length?`<div class="ctl">${x.ps.slice().sort((a,b)=>a.criado-b.criado).map(linha).join("")}${x.nome?`<div class="ctf"><span>Total das taxas (${nEnt(ok.length)})</span><span>${R(somaTx(x.ps))}</span></div>`:""}</div>${x.nome&&rua?`<p class="mp" style="margin-top:12px">A taxa entra na soma quando o pedido é marcado como Entregue.</p>`:""}${comb?`<p class="mp" style="margin-top:6px">${nEnt(comb)} com taxa a combinar, fora da soma.</p>`:""}`:`<div class="nada">Nenhuma entrega ${hj?"hoje ainda":"nesse dia"}.</div>`; }
+/* quem vai levar: com WhatsApp ou só registrando */
+abreMoto=p=>{ if(!p){ abreMb(); return; } MZ=p; $("#mmT").textContent=`Quem vai levar o pedido #${p.num}?`; desenhaMM(); $("#mMoto").classList.add("on"); };
+desenhaMM=()=>{ const l=motos(); $("#mmLista").innerHTML=l.map(m=>`<div class="mes">${avMoto(m)}<span class="mbn"><b>${esc(m.nome)}</b><small>${esc(fmtTel(m.tel))}</small></span><button class="ev" data-mgo="${esc(m.id)}">Enviar no WhatsApp</button><button data-mreg="${esc(m.id)}">Só registrar</button></div>`).join("")||`<div class="vazio">Nenhum motoboy cadastrado ainda.</div>`; };
+async function registraMoto(p,m,zap){ const agora=Date.now(); if(zap) abreZap(m.tel,msgZap(p)); fechaM("mMoto"); MZ=null;
+  try{ await DB.atualizar(p.id,{entregador:m.nome,entregadorId:m.id,"hist.enviado":agora}); }catch(e){ alert(ERRO(e)); return; }
+  [PED,MOTOD,HISTD,[p]].forEach(l=>l.forEach(x=>{ if(x.id===p.id){ x.entregador=m.nome; x.entregadorId=m.id; x.hist={...(x.hist||{}),enviado:agora}; } }));
+  toastS(zap?`Pedido #${p.num} enviado para ${m.nome}`:`Pedido #${p.num} está na carteira de ${m.nome}`,2600); if(VIEW==="pedidos") desenha(); if(VIEW==="moto") desenhaMoto(); }
+mandaMoto=(p,m)=>registraMoto(p,m,true);
+/* cadastro: foto, nome e número */
+function abreMb(m){ MB={id:m?m.id:"",foto:m&&m.foto||""}; $("#mbT").textContent=m?"Editar motoboy":"Cadastrar motoboy"; $("#mbNome").value=m?m.nome:""; $("#mbTel").value=m?fmtTel(m.tel):""; $("#mbErr").textContent=""; $("#mbDel").style.display=m?"":"none"; desenhaMb(); $("#mMb").classList.add("on"); }
+function desenhaMb(){ $("#mbPv").innerHTML=avMoto({nome:$("#mbNome").value.trim()||"?",foto:MB.foto}); $("#mbTira").style.display=MB.foto?"":"none"; }
+async function fotoMoto(f){ const u=URL.createObjectURL(f); try{ const i=await new Promise((ok,no)=>{ const x=new Image(); x.onload=()=>ok(x); x.onerror=no; x.src=u; }), n=Math.min(i.naturalWidth,i.naturalHeight), c=document.createElement("canvas"); c.width=c.height=320;
+    const x=c.getContext("2d"); x.fillStyle="#fff"; x.fillRect(0,0,320,320); x.drawImage(i,(i.naturalWidth-n)/2,(i.naturalHeight-n)/3,n,n,0,0,320,320); return c.toDataURL("image/jpeg",.82); } finally{ URL.revokeObjectURL(u); } }
+$("#mbFile").onchange=async e=>{ const f=e.target.files[0]; e.target.value=""; if(!f||!MB) return; try{ MB.foto=await fotoMoto(f); $("#mbErr").textContent=""; desenhaMb(); }catch(x){ $("#mbErr").textContent="Não consegui abrir essa foto. Escolha outra (JPG ou PNG)."; } };
+$("#mbTira").onclick=()=>{ MB.foto=""; desenhaMb(); }; $("#mbNome").oninput=()=>{ if(!MB.foto) desenhaMb(); }; $("#mbTel").onkeydown=e=>{ if(e.key==="Enter") $("#mbSalva").click(); };
+$("#mbSalva").onclick=()=>{ const nome=$("#mbNome").value.trim(), er=t=>{ $("#mbErr").textContent=t; }; let d=$("#mbTel").value.replace(/\D/g,""); if(d.startsWith("55")&&d.length>11) d=d.slice(2);
+  if(!nome) return er("Digite o nome do motoboy."); if(d.length<10||d.length>11) return er("Digite o WhatsApp com DDD. Ex.: 92 9 9999-9999");
+  const l=motos(); if(l.some(m=>m.id!==MB.id&&nk(m.nome)===nk(nome))) return er("Já existe um motoboy com esse nome. Coloque o sobrenome para não misturar as carteiras.");
+  const v=l.find(m=>m.id===MB.id); if(v) Object.assign(v,{nome,tel:d,foto:MB.foto}); else l.push({id:"m"+Date.now().toString(36),nome,tel:d,foto:MB.foto});
+  try{ localStorage.setItem(MK,JSON.stringify(l)); }catch(e){ return er("A memória deste navegador está cheia. Salve sem a foto."); }
+  fechaM("mMb"); toastS(`${nome} salvo`); if(MZ&&$("#mMoto").classList.contains("on")) desenhaMM(); if(VIEW==="moto") desenhaMoto(); };
+$("#mbDel").onclick=()=>{ const m=motos().find(x=>x.id===MB.id); if(!m||!confirm(`Excluir ${m.nome} do cadastro? As entregas que ele já fez continuam salvas nos pedidos.`)) return; salvaMotos(motos().filter(x=>x.id!==m.id)); fechaM("mMb"); MCART=null; desenhaMoto(); };
+$("#mNovo").onclick=()=>abreMb(); $("#mmNovo").onclick=()=>abreMb(); $("#bMoto").onclick=()=>{ MCART=null; mostra("moto"); };
+document.addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; const d=b.dataset;
+  if(d.mvm){ MVM=d.mvm; try{ localStorage.setItem("painel_motoboys_ver",MVM); }catch(x){} desenhaMoto(); }
+  if(d.mcart!=null){ MCART=d.mcart; desenhaMoto(); scrollTo(0,0); } if(b.id==="mcVolta"){ MCART=null; desenhaMoto(); }
+  if(d.mbed){ const m=motos().find(x=>x.id===d.mbed); m&&abreMb(m); } if(d.wa2) abreZap(d.wa2,"");
+  if(d.mreg){ const m=motos().find(x=>x.id===d.mreg); if(m&&MZ) registraMoto(MZ,m,false); } });
+
 /* ---- WhatsApp: abre direto; o lápis cadastra o número ---- */
 function abreCadZap(){ $("#zErr").textContent=""; $("#zNum").value=fmtTel(EDICOES.zapLoja?EDICOES.zapLoja():""); desenhaZM(); $("#mZap").classList.add("on"); }
 $("#bZapCad").onclick=abreCadZap; $("#zAbre").onclick=()=>abreZap("","");
