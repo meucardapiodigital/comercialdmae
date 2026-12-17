@@ -1653,5 +1653,6 @@ addEventListener("resize",()=>{ clearTimeout(desenhaRes.t); desenhaRes.t=setTime
   $$("[data-mnz]").forEach(el=>{ poe(el); el.querySelector(".mnz").onclick=()=>{ M[el.dataset.mnz]=M[el.dataset.mnz]?0:1; try{ localStorage.setItem(K,JSON.stringify(M)); }catch(e){} poe(el); if(!M[el.dataset.mnz]) desenhaRes(); }; }); }
 desenhaImp(); desenhaAuto(); if($("#app").style.display==="block") mostra("pedidos");
 </script>
+<script src="cobranca.js?v=1"></script>
 </body>
 </html>
