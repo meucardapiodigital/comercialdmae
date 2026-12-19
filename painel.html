@@ -539,8 +539,8 @@ body.sbMin .sbh .lgi{width:54px;height:auto}body.sbMin:not(.claro) .lgimg img{pa
 .grw .gck.k12{grid-column:1/-1;padding:0 0 8px 2px;white-space:normal}
 @media(max-width:900px){.sbh .lgi{width:60px;height:auto}body:not(.claro) .lgimg img{padding:4px;border-radius:10px}#itens{padding-left:14px;padding-right:14px}.lja{grid-template-columns:1fr;gap:0}}
 /* marca Lima Tech: canto superior direito em todos os painéis */
-.lt{display:flex;align-items:center;gap:9px;flex:none;color:var(--mu);font-size:12.5px;font-weight:700;white-space:nowrap}.lt img{display:block;width:142px;height:auto;border-radius:10px}.ltm{display:none}
-@media(max-width:1150px){.mn .top .lt{display:none}.ltm{display:flex;justify-content:flex-end;padding:7px 14px;background:#0a0316;color:#d9ccf5}.ltm img{width:112px}}
+.lt{display:flex;align-items:center;gap:9px;flex:none;color:var(--mu);font-size:12.5px;font-weight:700;white-space:nowrap}.lt img{display:block;width:150px;height:auto}.lt .ltC,body.claro .lt .ltE{display:none}body.claro .lt .ltC{display:block}.ltm{display:none}
+@media(max-width:1150px){.mn .top .lt{display:none}.ltm{display:flex;justify-content:flex-end;padding:7px 14px}.ltm img{width:126px}}
 /* menu recolhido: só os símbolos (computador; no celular o menu continua no botão ☰) */
 .sbr{display:none}
 @media(min-width:901px){
@@ -603,7 +603,7 @@ body.sbMin .sbh .lgi{width:54px;height:auto}body.sbMin:not(.claro) .lgimg img{pa
   <div class="demo" id="demoInfo"><b>Modo demonstração</b><br>A senha é <b>1234</b>. Abra o cardápio em outra aba deste navegador e faça um pedido: ele aparece aqui na hora.</div>
 </div></section>
 
-<section id="app"><div class="lt ltm"><span>Painel da</span><img src="img/lima-tech.jpg" alt="Lima Tech" width="560" height="149"></div><div class="shell">
+<section id="app"><div class="lt ltm"><span>Painel da</span><img class="ltE" src="img/lima-tech-escuro.png" alt="Lima Tech" width="538" height="180"><img class="ltC" src="img/lima-tech-claro.png" alt="Lima Tech" width="540" height="180"></div><div class="shell">
   <aside class="sb" id="sb">
     <div class="sbh"><div class="lgi"></div><b class="sbt">Comercial D’Mãe</b><button class="sbm" id="sbMenu" aria-label="Abrir o menu">☰</button><button class="sbr" id="sbMin" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg></button></div>
     <script>try{ if(localStorage.getItem("comercialdmae_menu_min")==="1") document.body.classList.add("sbMin"); }catch(e){}</script>
@@ -632,7 +632,7 @@ body.sbMin .sbh .lgi{width:54px;height:auto}body.sbMin:not(.claro) .lgimg img{pa
       <a class="tb" href="index.html" target="_blank">Ver cardápio</a>
       <span class="pill" id="modoP"></span>
       <span class="pill" id="clock">--:--</span>
-      <div class="lt"><span>Painel da</span><img src="img/lima-tech.jpg" alt="Lima Tech" width="560" height="149"></div>
+      <div class="lt"><span>Painel da</span><img class="ltE" src="img/lima-tech-escuro.png" alt="Lima Tech" width="538" height="180"><img class="ltC" src="img/lima-tech-claro.png" alt="Lima Tech" width="540" height="180"></div>
     </div>
     <div id="toque" role="button"><div><b>🔔</b><span>Toque aqui para ativar o som dos pedidos</span><small>O alarme toca sem parar até você aceitar o pedido</small></div></div>
     <div id="somBar">O navegador bloqueou o som. Toque para ativar os alertas de novos pedidos. <button id="bAtiva">Ativar som</button></div>
