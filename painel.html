@@ -308,7 +308,7 @@ body:not(.claro) .chip.on{background:var(--y);color:#fff;border-color:var(--y)}
 .cd{background:var(--cbg);color:var(--tx);border:1px solid var(--ln2);border-left:4px solid #c8281b;box-shadow:var(--sh)}
 body.claro .cd{border:1px solid var(--ln2);border-left:4px solid #c8281b}
 .cd.k-entrega,body.claro .cd.k-entrega{border-left-color:#c8281b}.cd.k-mesa,body.claro .cd.k-mesa{border-left-color:#7c3aed}.cd.k-balcao,body.claro .cd.k-balcao{border-left-color:#16a34a}
-.cd .ch{background:transparent;color:var(--tx);border-bottom:1px solid var(--ln2)}
+.cd .ch{flex-wrap:wrap;background:transparent;color:var(--tx);border-bottom:1px solid var(--ln2)}
 .cd .ch .nm{color:var(--tx);font-family:"Plus Jakarta Sans";font-weight:800;font-size:19px}body.claro .cd .ch .nm{color:var(--tx)}
 .cd .ch .md{background:#c8281b;color:#fff}.cd .ch .md.k-balcao{background:#16a34a}.cd .ch .md.k-mesa{background:#7c3aed}
 .cd .ch .tm{color:var(--mu)}.cd .ch .tm b{color:var(--tx)}.cd .ch .tm b.late{color:#ef4444}
@@ -479,6 +479,10 @@ body.alerta .mn .top{animation:none;box-shadow:inset 0 4px 0 #c8281b}
 .pf+.pf{border-top:1px solid var(--ln2)}.pfr{display:grid;grid-template-columns:76px 104px minmax(0,1.3fr) minmax(0,1fr) 110px 96px 26px;gap:12px;align-items:center;width:100%;text-align:left;padding:13px 18px;font-size:14px}.pfr:hover{background:var(--cbg2)}
 .pfr b{font-weight:800}.pfr .r{text-align:right;font-variant-numeric:tabular-nums}.pfr small{display:block;color:var(--mu);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pfr .nn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}.pfr .sx{transition:transform .2s;color:var(--mu);text-align:center}.pf.ab .sx{transform:rotate(90deg)}
 .md2{justify-self:start;font-size:12px;border-radius:999px;padding:5px 11px;white-space:nowrap}.stb{border-radius:999px;font-weight:700;background:var(--cbg2)!important;color:var(--tx)!important;justify-self:start}.stb:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:#9a9a9a}.stb.s-novo:before{background:#c8281b}.stb.s-prep:before{background:#f2a600}.stb.s-pronto:before{background:#257de0}.stb.s-saiu:before{background:#8a4a2b}.stb.s-fim:before{background:#0aac23}
+#avMoto{padding:12px 28px 0;display:grid;gap:8px}#avMoto[hidden]{display:none}#avMoto>div{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 10px 10px 16px;border-radius:14px;background:var(--am2);border:2px solid #f2a600;color:var(--tx);font-size:15px;animation:pmoto 1.4s ease-in-out infinite}#avMoto button,.ac .go.moto{background:#f2a600;color:#1c1200;font-weight:800}#avMoto button{min-height:44px;padding:0 18px;border-radius:11px;font-size:15px}
+.cd.pmoto,body.claro .cd.pmoto{border-color:#f2a600!important;animation:pmoto 1.4s ease-in-out infinite}@keyframes pmoto{0%,100%{box-shadow:0 0 0 2px #f2a600}50%{box-shadow:0 0 0 7px rgba(242,166,0,.35)}}@media(max-width:900px){#avMoto{padding:10px 14px 0}#avMoto button{width:100%}}
+.pfe{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 18px 13px;padding:7px 8px 7px 14px;border-radius:12px;background:var(--cbg2);font-size:14px}.pfe button{min-height:42px;padding:0 16px;border-radius:10px;background:#0a8f1e;color:#fff;font-weight:700;font-size:14px}
+.cd .pxc{line-height:1.4}.pxc b{display:block}.pxv{display:block;width:100%;min-height:42px;margin-top:8px;border-radius:11px;border:1.5px dashed #257de0;color:var(--tx);background:rgba(37,125,224,.1);font-weight:700;font-size:14px}.cd .ac .pxn{flex:1 1 100%}
 .pfd{padding:4px 18px 18px;display:grid;grid-template-columns:1.2fr 1fr;gap:20px}.pfd .vi{margin:0;border:0;padding:0;font-size:14px}.pfd .vi div{padding:5px 0}.pfd .vc{font-size:13.5px;line-height:1.5;margin-bottom:5px}.pfd a{color:#257de0}
 .pfd .va{grid-column:1/-1;padding:0}.pfd .va button{flex:0 1 auto;min-width:0;min-height:42px;padding:10px 15px;background:var(--cbg2);color:var(--tx);border:1px solid transparent;font-weight:700}.pfd .va button:hover{border-color:#c8281b}.va .vdel{color:var(--vet)!important;border-color:transparent!important}.va .vdel:hover{border-color:#c8281b!important}
 .vtl span{background:var(--cbg2);color:var(--mu)}
@@ -638,6 +642,7 @@ body.sbMin .sbh .lgi{width:54px;height:auto}body.sbMin:not(.claro) .lgimg img{pa
     </div>
     <div id="toque" role="button"><div><b>🔔</b><span>Toque aqui para ativar o som dos pedidos</span><small>O alarme toca sem parar até você aceitar o pedido</small></div></div>
     <div id="somBar">O navegador bloqueou o som. Toque para ativar os alertas de novos pedidos. <button id="bAtiva">Ativar som</button></div>
+    <div id="avMoto" role="alert" hidden></div>
     <div id="pview">
       <div class="ola"><h2 id="ola">Olá!</h2><p>Veja como está a loja agora.</p></div>
       <div class="fbar"><div class="chips" id="chips"></div><span class="sp"></span><div class="vsw"><button data-vm="quadro">Quadro</button><button data-vm="lista">Lista</button></div></div>
@@ -699,10 +704,12 @@ body.sbMin .sbh .lgi{width:54px;height:auto}body.sbMin:not(.claro) .lgimg img{pa
   <div class="cbar"><button id="iConecta">🔗 Conectar impressora</button><button id="iTeste">🧾 Imprimir teste</button></div>
   <div class="idesc" id="iBtAj" style="margin-top:10px"><button class="tb" id="iBle" style="margin-bottom:8px">📡 Não apareceu? Buscar impressora Bluetooth BLE</button>
     <div><b>Se a impressora não aparecer na lista:</b><br>1️⃣ Ligue a impressora e deixe perto do aparelho.<br>2️⃣ <b>Pareie a impressora</b> no Bluetooth do celular ou do computador (Configurações › Bluetooth › parear; se pedir senha, use <b>0000</b> ou <b>1234</b>).<br>3️⃣ No celular Android, deixe a <b>Localização</b> ligada e permita "Dispositivos por perto" para o Chrome.<br>4️⃣ Volte aqui e toque em <b>Buscar impressora Bluetooth</b>. Escolha a impressora uma vez só: depois as comandas saem sozinhas, sem perguntar nada.</div></div>
-  <details class="idet" id="iKiosk"><summary>Cabo USB: imprimir direto, sem a janela do navegador</summary><ol>
-    <li>No Windows, deixe a impressora de bobina como <b>impressora padrão</b> (Configurações › Impressoras › Definir como padrão) e, nas preferências dela, escolha o papel de bobina (80 mm ou 58 mm).</li>
-    <li>Feche o Chrome. Clique com o botão direito no atalho do Chrome › <b>Propriedades</b>. No campo <b>Destino</b>, no final (depois das aspas), dê um espaço e escreva <code>--kiosk-printing</code>. Clique em OK.</li>
-    <li>Abra o painel por esse atalho. Pronto: as comandas saem direto na bobina, sem aparecer nenhuma janela.</li></ol></details>
+  <div class="idet" id="iKiosk"><style>#iSt:empty{display:none}</style><b style="display:block;margin:14px 0 6px;font-size:15px">Impressão direta, sem a janela do navegador</b>
+    <div class="ist" id="iPrgSt"></div>
+    <select id="iPrgSel" aria-label="Impressora" style="display:none;width:100%;padding:10px;border-radius:10px;margin:8px 0"></select>
+    <ol id="iPrgPasso" style="margin:8px 0"><li><a href="Instalar-Impressao-Direta.bat" download style="color:#257de0;font-weight:700">Baixe o programa de impressão</a> no computador da impressora e dê dois cliques nele. Se o Windows avisar, toque em <b>Mais informações</b> e <b>Executar assim mesmo</b>.</li>
+      <li>Volte aqui e toque em <b>Ativar neste computador</b>. Se o navegador perguntar, toque em <b>Permitir</b>. É uma vez só.</li></ol>
+    <div class="cbar"><button id="iPrgAt">Ativar neste computador</button><button id="iPrgDes" style="display:none">Desativar</button></div></div>
 </div></div>
 <div id="bob" role="status"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="bobK"><rect x="0" y="25.5" width="48" height="23"/></clipPath></defs><rect x="10" y="9" width="28" height="9" rx="3" fill="#b47a00"/><rect x="5" y="14" width="38" height="17" rx="5" fill="#d4aa5c"/><g clip-path="url(#bobK)"><g class="pp"><path d="M14 22h20v20l-2.5-1.6-2.5 1.6-2.5-1.6-2.5 1.6-2.5-1.6-2.5 1.6-2.5-1.6-2.5 1.6z" fill="#fff"/><path d="M17 30h14M17 33.5h10M17 37h12" stroke="#9a8a7a" stroke-width="1.3"/></g></g><rect x="11" y="24" width="26" height="2.6" rx="1.3" fill="#5e0508"/><circle cx="37.5" cy="19" r="1.8" fill="#22c55e"/></svg><div><b id="bobT">Imprimindo na bobina</b><small id="bobS"></small></div><button id="bobC" style="display:none">Conectar</button></div>
 <div id="mCalc" class="mdl"><div class="bx"><div class="mh"><h3>Dividir conta · #<span id="cNum"></span></h3><button class="xx" data-fecha="mCalc" aria-label="Fechar">✕</button></div>
@@ -868,9 +875,17 @@ function ac(){ try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(
 function toque(){ const a=ac(); if(!a||!SOM) return; const t=a.currentTime;
   [[988,0],[1319,.16],[988,.42],[1319,.58]].forEach(([f,d])=>{ const o=a.createOscillator(),g=a.createGain(); o.type="triangle"; o.frequency.value=f; o.connect(g); g.connect(a.destination);
     g.gain.setValueAtTime(.0001,t+d); g.gain.exponentialRampToValueAtTime(.5,t+d+.02); g.gain.exponentialRampToValueAtTime(.0001,t+d+.3); o.start(t+d); o.stop(t+d+.32); }); }
-function alarmeChk(){ const novos=PED.filter(p=>p.status==="recebido"||altPend(p.id)).length; document.body.classList.toggle("alerta",!!novos);
+/* pedido de entrega pronto e ainda sem motoboy */
+const semMoto=p=>p.status==="pronto"&&p.modo==="entrega"&&!p.entregador;
+let apito=null;
+function bipMoto(){ const a=ac(); if(!a||!SOM||a.state!=="running"||alarme) return; const t=a.currentTime; [[659,0],[880,.14]].forEach(([f,d])=>{ const o=a.createOscillator(),g=a.createGain(); o.type="sine"; o.frequency.value=f; o.connect(g); g.connect(a.destination); g.gain.setValueAtTime(.0001,t+d); g.gain.exponentialRampToValueAtTime(.4,t+d+.02); g.gain.exponentialRampToValueAtTime(.0001,t+d+.24); o.start(t+d); o.stop(t+d+.26); }); }
+function motoChk(){ const l=PED.filter(semMoto).sort((a,b)=>((a.hist||{}).pronto||0)-((b.hist||{}).pronto||0)), b=$("#avMoto"); b.hidden=!l.length;
+  b.innerHTML=l.slice(0,3).map(p=>`<div><span>🛵 <b>#${esc(p.num)} de ${esc(p.cliente.nome)}</b> está pronto. Quem vai levar?</span><button data-zap="${esc(p.id)}">Escolher motoboy</button></div>`).join("")+(l.length>3?`<div><span>E mais ${l.length-3} esperando motoboy.</span></div>`:"");
+  if(l.length&&!apito){ bipMoto(); apito=setInterval(bipMoto,4000); } if(!l.length&&apito){ clearInterval(apito); apito=null; } }
+const pixConf=p=>p.status==="recebido"&&/^Pix/.test(p.pag||"")&&!!p.comp;
+function alarmeChk(){ motoChk(); const np=PED.filter(p=>p.status==="recebido"||altPend(p.id)).length, novos=np+(window.CONV_ESPERA||0); document.body.classList.toggle("alerta",!!novos);
   if(novos) try{ navigator.vibrate&&navigator.vibrate([400,200,400]); }catch(e){}
-  document.title=(novos?`(${novos}) 🔔 NOVO PEDIDO · `:"")+"Painel · Comercial D’Mãe";
+  document.title=(np?`(${np}) 🔔 NOVO PEDIDO · `:novos?`(${novos}) 💬 CLIENTE ESPERANDO · `:PED.some(semMoto)?`🛵 ESCOLHER MOTOBOY · `:"")+"Painel · Comercial D’Mãe";
   if(novos&&!alarme){ toque(); alarme=setInterval(()=>{ toque(); try{ navigator.vibrate&&navigator.vibrate([400,200,400]); }catch(e){} },2200); } if(!novos&&alarme){ clearInterval(alarme); alarme=null; }
   $("#somBar").style.display="none"; $("#toque").classList.toggle("on",somPreso()); $("#toque").classList.toggle("urg",!!novos); }
 let TOCOU=false; const somPreso=()=>!SOM?false:AC?AC.state!=="running":!TOCOU;
@@ -916,17 +931,17 @@ desenhaAuto();
 /* ---------- desenho ---------- */
 const min=p=>Math.floor((Date.now()-p.criado)/60000);
 const AC_BT={recebido:[["preparo","Aceitar e preparar","prep"]],preparo:[["pronto","Marcar como pronto","pr"]],pronto:[["saiu","Saiu para entrega","sai"]],saiu:[["entregue","Entregue ✔",""]]};
-function card(p){ const nx=p.status==="pronto"&&p.modo!=="entrega"?[["entregue",p.modo==="mesa"?"Entregue na mesa ✔":"Cliente retirou ✔",""]]:AC_BT[p.status]||[], m=min(p), tel=String(p.cliente.tel||"").replace(/\D/g,"");
-  return `<div id="cd-${esc(p.id)}" class="cd k-${canalDe(p)}${p.status==="recebido"||altPend(p.id)?" novo":""}"><div class="ch"><span class="nm">#${esc(p.num)}</span><span class="md${p.modo==="entrega"?"":" ret"} k-${canalDe(p)}">${p.modo==="entrega"?"ENTREGA":p.modo==="mesa"?"MESA "+esc(p.mesa||""):"RETIRADA"}</span>
+function card(p){ const nx=pixConf(p)?[["preparo","✔ O Pix caiu: aceitar","prep"]]:p.status==="pronto"&&p.modo!=="entrega"?[["entregue",p.modo==="mesa"?"Entregue na mesa ✔":"Cliente retirou ✔",""]]:semMoto(p)?[]:AC_BT[p.status]||[], m=min(p), tel=String(p.cliente.tel||"").replace(/\D/g,"");
+  return `<div id="cd-${esc(p.id)}" class="cd k-${canalDe(p)}${p.status==="recebido"||altPend(p.id)?" novo":""}${semMoto(p)?" pmoto":""}"><div class="ch"><span class="nm">#${esc(p.num)}</span><span class="md${p.modo==="entrega"?"":" ret"} k-${canalDe(p)}">${p.modo==="entrega"?"ENTREGA":p.modo==="mesa"?"MESA "+esc(p.mesa||""):"RETIRADA"}</span>
     <span class="tm">${hm(p.criado)}<b class="${m>=45?"late":""}">${m<1?"agora":m+" min"}</b></span></div>
-   <div class="cb"><div class="cl"><span>👤 ${esc(p.cliente.nome)}</span>${tel?`<a href="#" data-wa="${tel}" data-wt="${esc(`Olá, ${p.cliente.nome}! Aqui é do Comercial D’Mãe, sobre o seu pedido #${p.num}.`)}" title="Abrir conversa no WhatsApp">💬 ${esc(p.cliente.tel)}</a>`:""}</div>
+   <div class="cb">${p.canal==="whatsapp"?`<span class="cwz">Pelo WhatsApp</span>`:""}<div class="cl"><span>👤 ${esc(p.cliente.nome)}</span>${tel?`<a href="#" data-wa="${tel}" data-wt="${esc(`Olá, ${p.cliente.nome}! Aqui é do Comercial D’Mãe, sobre o seu pedido #${p.num}.`)}" title="Abrir conversa no WhatsApp">💬 ${esc(p.cliente.tel)}</a>`:""}</div>
     ${p.foraHorario?`<div class="ob">🕡 Pedido feito fora do horário</div>`:""}
     <div class="it">${p.itens.map(i=>`<div><b>${i.q}x ${esc(i.n)}</b>${(i.det||[]).map(d=>`<small>${esc(d)}</small>`).join("")}</div>`).join("")}</div>
     ${p.obs?`<div class="ob">📝 ${esc(p.obs)}</div>`:""}${altBox(p)}
     ${p.end?`<div class="ad">📍 ${esc(p.end.rua)}${p.end.num?", nº "+esc(p.end.num):""} — <b>${esc(p.end.bairro)}</b>${p.end.comp?" · "+esc(p.end.comp):""}${p.end.ref?"<br>Ref.: "+esc(p.end.ref):""}${p.end.loc?`<br><a target="_blank" href="${esc(p.end.loc)}">🗺️ Ver localização no mapa</a>`:""}</div>`:""}
-    ${p.entregador?`<div class="mt">🛵 Motoboy: <b>${esc(p.entregador)}</b>${p.hist&&p.hist.enviado?" · enviado às "+hm(p.hist.enviado):""}</div>`:""}${p.desconto?`<div class="mt dscv">🏷️ Desconto de ${R(p.desconto)}</div>`:""}<div class="tt"><span>Total</span><span>${R(p.total)}</span></div>
-    <div class="pg">💳 ${esc(p.pag)}${p.troco?` · troco para R$ ${esc(p.troco)}`:""}${p.taxa?` · entrega ${R(p.taxa)}`:""}</div></div>
-   <div class="ac">${nx.map(([s,t,c])=>`<button class="go ${c}" data-st="${s}" data-id="${p.id}">${t}</button>`).join("")}${p.modo==="entrega"?`<button class="sm z" data-zap="${p.id}">${p.entregador?"Trocar motoboy":"Enviar ao motoboy"}</button>`:""}<button class="sm" data-pr="${p.id}">Imprimir</button><button class="sm" data-calc="${p.id}">Dividir conta</button>${["recebido","preparo"].includes(p.status)?`<button class="sm" data-ed="${p.id}">Editar</button>`:""}${p.status==="recebido"?`<button class="sm x" data-st="cancelado" data-id="${p.id}">Cancelar</button>`:""}</div></div>`; }
+    ${p.entregador?`<div class="mt">🛵 Motoboy: <b>${esc(p.entregador)}</b>${p.hist&&p.hist.enviado?" · enviado às "+hm(p.hist.enviado):""}</div>`:""}${p.desconto?`<div class="mt dscv">🏷️ Desconto de ${R(p.desconto)}</div>`:""}${p.status==="saiu"?`<div class="mt">⏳ Esperando a confirmação da entrega</div>`:""}<div class="tt"><span>Total</span><span>${R(p.total)}</span></div>
+    <div class="pg">💳 ${esc(p.pag)}${p.troco?` · troco para R$ ${esc(p.troco)}`:""}${p.taxa?` · entrega ${R(p.taxa)}`:""}</div>${pixConf(p)?`<div class="ob pxc"><b>Confira o Pix antes de aceitar</b>Abra o banco e veja se entraram ${R(p.total)}. O comprovante pode ser falso.</div>`:""}${p.comp?`<button class="pxv" data-comp="${esc(p.id)}">📎 Ver comprovante</button>`:""}</div>
+   <div class="ac">${nx.map(([s,t,c])=>`<button class="go ${c}" data-st="${s}" data-id="${p.id}">${t}</button>`).join("")}${pixConf(p)?`<button class="sm pxn" data-pixnao="${esc(p.id)}">O Pix não caiu</button>`:""}${p.modo==="entrega"&&!pixConf(p)?semMoto(p)?`<button class="go moto" data-zap="${p.id}">🛵 Enviar para o motoboy</button>`:`<button class="sm z" data-zap="${p.id}">${p.entregador?"Trocar motoboy":p.status==="saiu"?"Enviar para o motoboy":"Escolher motoboy"}</button>`:""}<button class="sm" data-pr="${p.id}">Imprimir</button><button class="sm" data-calc="${p.id}">Dividir conta</button>${["recebido","preparo"].includes(p.status)?`<button class="sm" data-ed="${p.id}">Editar</button>`:""}${p.status==="recebido"?`<button class="sm x" data-st="cancelado" data-id="${p.id}">Cancelar</button>`:""}</div></div>`; }
 function desenha(){ const CV=colsV(); if(!CV.some(c=>c[0]===ABA)) ABA=CV[0][0]; const atT=PED.filter(p=>COLS.some(c=>c[0]===p.status)), at=atT.filter(p=>CV.some(c=>c[0]===p.status)&&noCanal(p)), fin=PED.filter(p=>(p.status==="entregue"||p.status==="cancelado")&&noCanal(p)), ok=PED.filter(p=>p.status!=="cancelado");
   $("#cols").style.setProperty("--nc",CV.length); $("#cols").innerHTML=CV.map(([k,t])=>{ const l=at.filter(p=>p.status===k); return `<div class="col c-${k}${ABA===k?" on":""}"><h2>${t}<span class="n">${l.length}</span></h2>${l.map(card).join("")||`<div class="vazio">Nenhum pedido aqui</div>`}</div>`; }).join("");
   $("#tabs").innerHTML=CV.map(([k,t])=>`<button class="${ABA===k?"on":""}" data-aba="${k}">${t} (${at.filter(p=>p.status===k).length})</button>`).join("");
@@ -1017,7 +1032,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest("button");
   if(d.pr){ const p=PED.find(x=>x.id===d.pr); p&&imprimir(p); return; }
   if(d.zap){ const p=PED.find(x=>x.id===d.zap); p&&enviaZap(p); return; }
   if(d.st){ if(d.st==="cancelado"){ const pc=achar(d.id); if(!confirm(`Cancelar o pedido #${pc?pc.num:""}${pc?" de "+pc.cliente.nome:""}? O cliente verá o pedido como cancelado.`)) return; }
-    b.disabled=true; try{ await DB.status(d.id,d.st); { const x=HISTD.find(y=>y.id===d.id); if(x){ x.status=d.st; desenhaHist(); } } if(d.st==="entregue"){ const p=PED.find(x=>x.id===d.id); if(p&&p.modo!=="mesa") lancaVenda({...p,status:"entregue"}); } }catch(err){ alert(ERRO(err)); b.disabled=false; } return; }
+    b.disabled=true; try{ await DB.status(d.id,d.st); { const x=HISTD.find(y=>y.id===d.id); if(x){ x.status=d.st; desenhaHist(); } } if(d.st==="preparo"){ const p=achar(d.id); if(p&&p.modo!=="mesa") avisaCliente(p); } if(d.st==="entregue"){ const p=PED.find(x=>x.id===d.id); if(p&&p.modo!=="mesa") lancaVenda({...p,status:"entregue"}); } }catch(err){ alert(ERRO(err)); b.disabled=false; } return; }
   if(b.id==="bTeste"){ const n=["Ana","Bruno","Carla","Diego"][Math.floor(Math.random()*4)], t=Date.now();
     await DB.criar({loja:LOJA_ID,num:novoNumero(),dia:hojeISO(),criado:t,status:"recebido",hist:{recebido:t},cliente:{nome:n+" (teste)",tel:"(92) 99999-0000"},modo:"entrega",
       end:{rua:"Rua das Flores, 120",num:"",bairro:"Lago Azul",comp:"",ref:"Perto da escola",loc:""},itens:[{n:"Frango Frito",det:["Opção 1: Arroz, feijão e macarrão","Opcionais: Salada, Maionese"],q:2,p:20},{n:"Coca-Cola 1 L",det:[],q:1,p:10}],
@@ -1025,6 +1040,7 @@ document.addEventListener("click",async e=>{ const b=e.target.closest("button");
 });
 
 /* ---- 💰 venda concluída entra sozinha no financeiro (financeiro.html) ---- */
+function avisaCliente(p){ toastS(`Pedido #${p.num} aceito`,2200); }
 function lancaVenda(p){ if(!p||!window.EDICOES||!EDICOES.lancaReceita) return;
   EDICOES.lancaReceita(p).then(n=>{ if(n) toastS(`💰 Venda #${p.num} lançada no financeiro`,2200); }).catch(e=>console.warn("financeiro",e)); }
 const pctP=p=>{ const m=String((p&&p.pag)||"").match(/\+\s*([\d.,]+)\s*%/); return m?numBR(m[1]):0; };
@@ -1125,7 +1141,6 @@ function desenhaCalc(){ const c=CALC, soma=f=>c.u.filter(f).reduce((a,x)=>a+x.v,
 function salvaPag(){ const p=CALC.p; p.pagamentos=CALC.pg.slice(); if(p.id) DB.atualizar(p.id,{pagamentos:CALC.pg}).catch(e=>alert(ERRO(e))); }
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a[data-wa]"); if(a){ e.preventDefault(); abreZap(a.dataset.wa,a.dataset.wt); return; }
   const id=e.target.closest&&e.target.closest("button")&&e.target.closest("button").id;
-  if(id==="bZapApp") abreZap("","");
   const zm=e.target.closest&&e.target.closest("[data-zm]"); if(zm) mudaZM(zm.dataset.zm); });
 document.addEventListener("input",e=>{ if(e.target.id==="cRec"&&CALC) desenhaCalc(); if(e.target.id==="edBusca"&&ED) desenhaEd(); });
 document.addEventListener("change",e=>{ const i=e.target.dataset&&e.target.dataset.cu; if(i!=null&&CALC){ CALC.u[+i].sel=e.target.checked; desenhaCalc(); } });
@@ -1449,8 +1464,32 @@ async function spEnvia(bytes){ const p=await spPorta(false), w=p.writable.getWri
 async function enviaESC(ops){ const b=opsESC(ops); if(IMP.con==="bt") return btEnvia(b); try{ await spEnvia(b); }catch(e){ if(/sem-impressora/.test(e.message)) throw e; try{ await SP.close(); }catch(x){} SP=null; await spEnvia(b); } }
 function bobina(rot,msg,err){ const b=$("#bob"); $("#bobT").textContent=msg||`Imprimindo na bobina ${IMP.larg} mm`; $("#bobS").textContent=err?"Toque em Conectar para imprimir o que ficou na fila":`${rot||""} · ${CON_NM[IMP.con]}`;
   b.classList.toggle("err",!!err); $("#bobC").style.display=err?"":"none"; b.classList.add("on"); clearTimeout(b._t); b._t=setTimeout(()=>b.classList.remove("on"),err?10000:2600); }
+/* ---- impressão direta: programa da Lima Tech neste computador (cabo USB, sem a janela do navegador) ---- */
+const PRG="http://localhost:8799"; let PRG_ST=null, PRG_FILA=Promise.resolve();
+async function prgPede(caminho,corpo,espera){ const c=new AbortController(), t=setTimeout(()=>c.abort(),espera||(corpo?12000:6000));
+  try{ const r=await fetch(PRG+caminho+(IMP.prgNome?"?impressora="+encodeURIComponent(IMP.prgNome):""),corpo?{method:"POST",body:corpo,headers:{"Content-Type":"application/octet-stream"},cache:"no-store",signal:c.signal}:{cache:"no-store",signal:c.signal}), j=await r.json();
+    if(!r.ok||!j.ok){ const e=new Error(j.erro||"O programa de impressão recusou a comanda"); throw e; } return j; }
+  finally{ clearTimeout(t); } }
+async function prgVe(espera){ try{ PRG_ST=await prgPede("/status",null,espera); }catch(e){ PRG_ST=null; } desenhaPrg(); return PRG_ST; }
+/* uma comanda de cada vez; devolve false quando o programa não imprimiu (aí o painel usa a janela do navegador, para o pedido não se perder) */
+function prgImprime(ops){ const b=opsESC(ops), v=PRG_FILA.then(async()=>{ try{ const j=await prgPede("/imprimir",b); if(j.desligada) toastS("⚠️ A impressora parece desligada ou sem papel. A comanda sai quando ela voltar.",8000); return true; }
+    catch(e){ console.warn("impressão direta",e); PRG_ST=null; desenhaPrg(); toastS("⚠️ O programa de impressão não respondeu. Veja em Impressora.",8000); return false; } }); PRG_FILA=v; return v; }
+function desenhaPrg(){ const st=$("#iPrgSt"); if(!st) return; const on=!!IMP.prg, s=PRG_ST, sel=$("#iPrgSel");
+  $("#iPrgAt").style.display=on&&s?"none":""; $("#iPrgAt").textContent=on?"Tentar de novo":"Ativar neste computador"; $("#iPrgDes").style.display=on?"":"none"; $("#iPrgPasso").style.display=on&&s?"none":"";
+  sel.style.display=on&&s&&s.lista.length>1?"":"none"; if(s) sel.innerHTML=s.lista.map(n=>`<option${n===s.impressora?" selected":""}>${esc(n)}</option>`).join("");
+  st.className="ist"+(on&&s&&s.impressora&&!s.desligada?" ok":on?" er":""); st.textContent=!on?"⚪ Desligada: a janela do navegador aparece a cada pedido":!s?"⚠️ O programa não respondeu neste computador":!s.impressora?"⚠️ Nenhuma impressora de bobina encontrada no Windows":s.desligada?`⚠️ ${s.impressora}: desligada, sem papel ou sem cabo`:`✅ Imprimindo direto em ${s.impressora}`; }
+document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.closest("#iPrgAt,#iPrgDes,#bImp"); if(!b) return;
+  if(b.id==="bImp"){ desenhaPrg(); if(IMP.prg) prgVe(); return; }
+  if(b.id==="iPrgDes"){ IMP.prg=false; salvaImp(); desenhaPrg(); return; }
+  b.disabled=true; $("#iPrgSt").className="ist"; $("#iPrgSt").textContent="Procurando… se o navegador perguntar, toque em Permitir";
+  const s=await prgVe(60000); b.disabled=false; /* 1 minuto: dá tempo de tocar em Permitir */ if(s){ IMP.prg=true; salvaImp(); desenhaPrg(); toastS("✅ Impressão direta ativada neste computador",3500); }
+  else { const x=$("#iPrgSt"); x.className="ist er"; let neg=false; for(const n of ["loopback-network","local-network-access"]) try{ neg=neg||(await navigator.permissions.query({name:n})).state==="denied"; }catch(q){}
+    x.textContent=neg?"⚠️ O navegador está bloqueando. Toque no ícone ao lado do endereço do painel, abra Configurações do site e deixe o acesso a dispositivos locais em Permitir. Depois tente de novo.":"⚠️ Não encontrei o programa. Instale pelo passo 1 e, se o navegador perguntar sobre a rede local, toque em Permitir."; } });
+document.addEventListener("change",e=>{ if(e.target.id==="iPrgSel"){ IMP.prgNome=e.target.value; salvaImp(); prgVe(); } });
+setTimeout(()=>{ if(IMP.con==="cabo"&&IMP.prg) prgVe(); },1500);
 async function imprimeOps(ops,rot){ bobina(rot);
   if(IMP.con!=="cabo"){ try{ await enviaESC(ops); }catch(e){ IMP_PEND.push([ops,rot]); bobina(rot,/sem-impressora/.test(e.message)?"⚠️ Impressora não conectada":"⚠️ A impressora não respondeu",true); desenhaImp(e); } return; }
+  if(IMP.prg&&await prgImprime(ops)) return;
   $("#rc").innerHTML=opsHTML(ops); await new Promise(r=>setTimeout(r,60)); window.print(); }
 async function conectaImp(){ const st=$("#iSt"); st.className="ist"; st.textContent="Conectando…";
   try{ if(IMP.con==="bt"){ if(navigator.serial&&!conectaImp.ble){ if(BTSP){ try{ await BTSP.close(); }catch(e){} BTSP=null; } await btClassico(true); } else { BT=null; await btConecta(true); } } else if(IMP.con==="serial"){ if(SP){ try{ await SP.close(); }catch(e){} SP=null; } await spPorta(true); } desenhaImp();
@@ -1459,11 +1498,11 @@ async function conectaImp(){ const st=$("#iSt"); st.className="ist"; st.textCont
 function testeOps(){ return [["c","Comercial D’Mãe",1,1],["c","TESTE DE IMPRESSÃO",1],["hr"],["r","Bobina",IMP.larg+" mm"],["r","Conexão",CON_NM[IMP.con]],["r","1x Frango Frito","R$ 20,00"],["d","Opção 1: Arroz, feijão e macarrão"],["r","TOTAL","R$ 20,00",1],["hr"],["c","Tudo certo!"]]; }
 function desenhaImp(err){ $$("[data-icon]").forEach(b=>b.classList.toggle("on",b.dataset.icon===IMP.con)); $$("[data-ilarg]").forEach(b=>b.classList.toggle("on",+b.dataset.ilarg===+IMP.larg));
   $("#iBaudS").style.display=IMP.con==="serial"?"":"none"; $("#iBaud").value=String(IMP.baud||9600); $("#iConecta").style.display=IMP.con==="cabo"?"none":""; $("#iConecta").textContent=IMP.con==="bt"?"🔍 Buscar impressora Bluetooth":"🔗 Conectar impressora"; $("#iBtAj").style.display=IMP.con==="bt"?"":"none"; $("#iKiosk").style.display=IMP.con==="cabo"?"":"none";
-  $("#iDesc").innerHTML=IMP.con==="cabo"?"Usa a impressora de bobina instalada no computador (cabo USB). Para sair direto, sem a janela do navegador, siga o passo a passo abaixo (é feito uma vez só)."
+  $("#iDesc").innerHTML=IMP.con==="cabo"?"Usa a impressora de bobina instalada no computador (cabo USB)."
     :IMP.con==="bt"?"Para impressoras térmicas Bluetooth (58 e 80 mm). Toque em <b>Buscar impressora Bluetooth</b> e escolha a impressora uma vez; depois as comandas saem sozinhas, direto na impressora. Use o Google Chrome (celular Android ou computador)."
     :"Para impressora Bluetooth já pareada no Windows (aparece como porta COM) ou cabo USB-serial. Toque em <b>Conectar impressora</b> e escolha a porta uma vez; o painel lembra nas próximas vezes.";
   const st=$("#iSt"); let ok=false, t="";
-  if(IMP.con==="cabo"){ ok=true; t="✅ Pronta: usando a impressora de bobina do computador"; }
+  if(IMP.con==="cabo"){ ok=true; t=IMP.prg?"":"Sem a impressão direta, a janela do navegador aparece a cada pedido"; desenhaPrg(); }
   else if(IMP.con==="bt"){ ok=IMP.btTipo!=="ble"&&navigator.serial?!!(BTSP&&BTSP.writable):!!(BT&&BT.ch&&BT.dev.gatt.connected); t=ok?`✅ Conectada: ${IMP.btNome||"Impressora Bluetooth"}`:IMP.btNome?`⚪ ${IMP.btNome}: ligue a impressora e toque em Buscar impressora Bluetooth`:"⚪ Nenhuma impressora escolhida: toque em Buscar impressora Bluetooth"; }
   else { ok=!!SP; t=ok?"✅ Porta COM conectada":"⚪ Toque em Conectar impressora e escolha a porta"; }
   if(err&&!/sem-impressora/.test(err.message||"")){ st.className="ist er"; st.textContent="⚠️ "+(err.message||"Não foi possível conectar"); } else { st.className="ist"+(ok?" ok":""); st.textContent=t; }
@@ -1513,7 +1552,7 @@ $("#iBaud").onchange=()=>{ IMP.baud=+$("#iBaud").value; if(SP){ SP.close().catch
 setInterval(()=>{ limpaChegadas(); OCUP_MEU=null; desenhaMesas(); if(VMODO==="lista") desenhaLista(); carregaOntem(); },30000);
 aplicaPagina(); desenhaImp(); desenhaChips(); desenhaStt(); desenhaMesas(); autoConecta();
 </script>
-<script src="gestao.js?v=1220"></script>
+<script src="gestao.js?v=1229"></script>
 <script>
 /* =================== Comercial D’Mãe: telas próprias deste painel =================== */
 const NOMEP=n=>String(n||"").trim();
@@ -1540,8 +1579,8 @@ via=p=>{ const h=p.hist||{}, s=ST_LB[p.status]||[p.status,""], ab=ABERTOS.has(p.
   ${ab?`<div class="pfd"><div class="vi">${p.itens.map(i=>`<div><span>${i.q}x ${esc(i.n)}${(i.det||[]).length?`<small>${esc(i.det.join(" · "))}</small>`:""}</span><span>${R(i.p*i.q)}</span></div>`).join("")}${p.taxa?`<div><span>Taxa de entrega</span><span>${R(p.taxa)}</span></div>`:""}${p.taxaCartao?`<div><span>Taxa do cartão</span><span>${R(p.taxaCartao)}</span></div>`:""}${p.desconto?`<div><span>Desconto</span><span>− ${R(p.desconto)}</span></div>`:""}<div class="vt"><span>Total</span><span>${R(p.total)}</span></div></div>
    <div><div class="vc"><b>${esc(p.cliente.nome)}</b>${p.cliente.tel?` · <a href="#" data-wa="${esc(String(p.cliente.tel).replace(/\D/g,""))}" data-wt="${esc(`Olá, ${p.cliente.nome}! Aqui é do Comercial D’Mãe, sobre o seu pedido #${p.num}.`)}">${esc(p.cliente.tel)}</a>`:""}</div>
    ${p.end?`<div class="vc">${esc(p.end.rua)}${p.end.num?", nº "+esc(p.end.num):""}, <b>${esc(p.end.bairro)}</b>${p.end.comp?" · "+esc(p.end.comp):""}${p.end.ref?" · Ref.: "+esc(p.end.ref):""}${p.end.loc?` · <a target="_blank" href="${esc(p.end.loc)}">ver no mapa</a>`:""}</div>`:""}
-   <div class="vc">Pagamento: <b>${esc(p.pag)}</b>${p.troco?` · troco para R$ ${esc(p.troco)}`:""}</div>${(p.pagamentos||[]).length?`<div class="vc">Recebido: ${p.pagamentos.map(x=>`${R(x.v)} ${esc(x.fp)}`).join(" · ")}</div>`:""}${p.entregador?`<div class="vc">Motoboy: <b>${esc(p.entregador)}</b></div>`:""}${p.obs?`<div class="vc">Obs.: ${esc(p.obs)}</div>`:""}${tl?`<div class="vtl">${tl}</div>`:""}</div>
-   <div class="va">${d0Ed(p)?`<button data-ed="${p.id}">Editar</button>`:""}<button data-via="${p.id}">Imprimir 2ª via</button><button data-calc="${p.id}">Dividir conta</button>${p.modo==="entrega"&&p.status!=="cancelado"?`<button data-hz="${p.id}">${p.entregador?"Trocar motoboy":"Enviar ao motoboy"}</button>`:""}${d0Ed(p)&&p.status==="recebido"?`<button data-st="cancelado" data-id="${p.id}">Cancelar pedido</button>`:""}</div></div>`:""}</div>`; };
+   <div class="vc">Pagamento: <b>${esc(p.pag)}</b>${p.troco?` · troco para R$ ${esc(p.troco)}`:""}</div>${(p.pagamentos||[]).length?`<div class="vc">Recebido: ${p.pagamentos.map(x=>`${R(x.v)} ${esc(x.fp)}`).join(" · ")}</div>`:""}${p.entregador?`<div class="vc">Motoboy: <b>${esc(p.entregador)}</b></div>`:""}${p.entreguePor?`<div class="vc">Entrega confirmada pelo <b>${esc(p.entreguePor)}</b> no WhatsApp</div>`:""}${p.obs?`<div class="vc">Obs.: ${esc(p.obs)}</div>`:""}${tl?`<div class="vtl">${tl}</div>`:""}</div>
+   <div class="va">${p.comp?`<button data-comp="${esc(p.id)}">Ver comprovante do Pix</button>`:""}${d0Ed(p)?`<button data-ed="${p.id}">Editar</button>`:""}<button data-via="${p.id}">Imprimir 2ª via</button><button data-calc="${p.id}">Dividir conta</button>${p.modo==="entrega"&&p.status!=="cancelado"?`<button data-hz="${p.id}">${p.entregador?"Trocar motoboy":"Enviar ao motoboy"}</button>`:""}${d0Ed(p)&&p.status==="recebido"?`<button data-st="cancelado" data-id="${p.id}">Cancelar pedido</button>`:""}</div></div>`:""}</div>`; };
 desenhaHist=()=>{ const d=$("#hData").value||hojeISO(), base=d===hojeISO()?PED:HISTD, q=nk($("#hBusca").value), md=$("#hModo").value, st=$("#hSt").value, fim=p=>p.status==="entregue"||p.status==="cancelado";
   if(!$("#hData").value) $("#hData").value=d; $("#hData").max=hojeISO();
   const l=base.filter(p=>(!md||(md==="retirada"?canalDe(p)==="balcao":p.modo===md))&&(!st||(st==="and"?!fim(p):p.status===st))&&(!q||nk([p.num,p.cliente.nome,p.cliente.tel,p.end&&p.end.bairro,p.end&&p.end.rua,p.entregador].join(" ")).includes(q))).sort((a,b)=>b.criado-a.criado);
@@ -1574,15 +1613,16 @@ function desenhaCarteira(x,d,hj){ const ok=x.ps.filter(p=>p.status==="entregue")
   $("#mRes").innerHTML=`<button class="tb mvz" id="mcVolta">← Todos os motoboys</button><div class="cth">${avMoto(x.m,x.nome)}<div><h2>${x.nome?esc(x.nome):"Sem motoboy"}</h2><small>${x.m?esc(fmtTel(x.m.tel)):x.nome?"Fora do cadastro deste aparelho":"Entregas em que ainda não foi escolhido quem levou"}</small></div><span class="sp"></span>${x.m?`<div class="ih"><button class="tb" data-wa2="${esc(x.m.tel)}">Chamar no WhatsApp</button><button class="tb" data-mbed="${esc(x.m.id)}">Editar cadastro</button></div>`:""}</div>
     ${x.nome?`<div class="ctt"><div class="tx"><small>Taxas das entregas feitas ${hj?"hoje":"em "+dataBR(d)}</small><b>${R(somaTx(x.ps))}</b></div><div><small>Pedidos entregues</small><b>${ok.length}</b></div><div><small>Ainda não entregues</small><b>${rua}</b></div></div>`:""}`;
   const linha=p=>{ const s=ST_LB[p.status]||[p.status,""], f=p.status==="entregue", h=p.hist||{}, tx=p.taxaCombinar&&!+p.taxa?"A combinar":R(p.taxa);
-    return `<div class="cte${f?"":" nao"}"><div><b>#${esc(p.num)} · ${esc(p.cliente.nome)}</b><small>${p.end?`${esc(p.end.rua)}${p.end.num?", "+esc(p.end.num):""}, ${esc(p.end.bairro)}`:""}</small></div><div><span class="stb ${s[1]}">${f?"Entregue":s[0]}</span>${f&&h.entregue?`<small>às ${hm(h.entregue)}</small>`:h.enviado?`<small>enviado às ${hm(h.enviado)}</small>`:""}</div><div class="v"><small>Taxa</small>${tx}</div><div class="bt"><button class="gx" data-hz="${esc(p.id)}">${p.entregador?"Trocar motoboy":"Escolher motoboy"}</button><button class="gx" data-via="${esc(p.id)}">Imprimir</button></div></div>`; };
+    return `<div class="cte${f?"":" nao"}"><div><b>#${esc(p.num)} · ${esc(p.cliente.nome)}</b><small>${p.end?`${esc(p.end.rua)}${p.end.num?", "+esc(p.end.num):""}, ${esc(p.end.bairro)}`:""}</small></div><div><span class="stb ${s[1]}">${f?"Entregue":s[0]}</span>${f&&h.entregue?`<small>às ${hm(h.entregue)}</small>`:h.enviado?`<small>enviado às ${hm(h.enviado)}</small>`:""}</div><div class="v"><small>Taxa</small>${tx}</div><div class="bt">${p.status==="saiu"?`<button class="gx" data-st="entregue" data-id="${esc(p.id)}">Entregue</button>`:""}<button class="gx" data-hz="${esc(p.id)}">${p.entregador?"Trocar motoboy":"Escolher motoboy"}</button><button class="gx" data-via="${esc(p.id)}">Imprimir</button></div></div>`; };
   $("#mLista").innerHTML=x.ps.length?`<div class="ctl">${x.ps.slice().sort((a,b)=>a.criado-b.criado).map(linha).join("")}${x.nome?`<div class="ctf"><span>Total das taxas (${nEnt(ok.length)})</span><span>${R(somaTx(x.ps))}</span></div>`:""}</div>${x.nome&&rua?`<p class="mp" style="margin-top:12px">A taxa entra na soma quando o pedido é marcado como Entregue.</p>`:""}${comb?`<p class="mp" style="margin-top:6px">${nEnt(comb)} com taxa a combinar, fora da soma.</p>`:""}`:`<div class="nada">Nenhuma entrega ${hj?"hoje ainda":"nesse dia"}.</div>`; }
 /* quem vai levar: com WhatsApp ou só registrando */
 abreMoto=p=>{ if(!p){ abreMb(); return; } MZ=p; $("#mmT").textContent=`Quem vai levar o pedido #${p.num}?`; desenhaMM(); $("#mMoto").classList.add("on"); };
-desenhaMM=()=>{ const l=motos(); $("#mmLista").innerHTML=l.map(m=>`<div class="mes">${avMoto(m)}<span class="mbn"><b>${esc(m.nome)}</b><small>${esc(fmtTel(m.tel))}</small></span><button class="ev" data-mgo="${esc(m.id)}">Enviar no WhatsApp</button><button data-mreg="${esc(m.id)}">Só registrar</button></div>`).join("")||`<div class="vazio">Nenhum motoboy cadastrado ainda.</div>`; };
-async function registraMoto(p,m,zap){ const agora=Date.now(); if(zap) abreZap(m.tel,msgZap(p)); fechaM("mMoto"); MZ=null;
-  try{ await DB.atualizar(p.id,{entregador:m.nome,entregadorId:m.id,"hist.enviado":agora}); }catch(e){ alert(ERRO(e)); return; }
+desenhaMM=()=>{ const l=motos(); $("#mmLista").innerHTML=(MZ&&semMoto(MZ)?`<p class="mp">Ao escolher, o pedido já sai para entrega e o cliente é avisado.</p>`:"")+(l.map(m=>`<div class="mes">${avMoto(m)}<span class="mbn"><b>${esc(m.nome)}</b><small>${esc(fmtTel(m.tel))}</small></span><button class="ev" data-mgo="${esc(m.id)}">Enviar no WhatsApp</button><button data-mreg="${esc(m.id)}">Só registrar</button></div>`).join("")||`<div class="vazio">Nenhum motoboy cadastrado ainda. Cadastre no botão abaixo.</div>`)+(MZ&&semMoto(MZ)?`<button class="tb" style="width:100%;margin-top:10px" data-semm="${esc(MZ.id)}">Saiu sem escolher motoboy</button>`:""); };
+document.addEventListener("click",async e=>{ const b=e.target.closest&&e.target.closest("[data-semm]"); if(!b) return; b.disabled=true; try{ await DB.status(b.dataset.semm,"saiu"); fechaM("mMoto"); MZ=null; }catch(x){ alert(ERRO(x)); b.disabled=false; } });
+async function registraMoto(p,m,zap){ const agora=Date.now(), era=p.status; if(zap) abreZap(m.tel,msgZap(p)); fechaM("mMoto"); MZ=null;
+  try{ await DB.atualizar(p.id,{entregador:m.nome,entregadorId:m.id,"hist.enviado":agora}); if(era==="pronto"&&p.modo==="entrega") await DB.status(p.id,"saiu"); }catch(e){ alert(ERRO(e)); return; }
   [PED,MOTOD,HISTD,[p]].forEach(l=>l.forEach(x=>{ if(x.id===p.id){ x.entregador=m.nome; x.entregadorId=m.id; x.hist={...(x.hist||{}),enviado:agora}; } }));
-  toastS(zap?`Pedido #${p.num} enviado para ${m.nome}`:`Pedido #${p.num} está na carteira de ${m.nome}`,2600); if(VIEW==="pedidos") desenha(); if(VIEW==="moto") desenhaMoto(); }
+  toastS((zap?`Pedido #${p.num} enviado para ${m.nome}`:`Pedido #${p.num} está na carteira de ${m.nome}`),3200); if(VIEW==="pedidos") desenha(); if(VIEW==="moto") desenhaMoto(); }
 mandaMoto=(p,m)=>registraMoto(p,m,true);
 /* cadastro: foto, nome e número */
 function abreMb(m){ MB={id:m?m.id:"",foto:m&&m.foto||""}; $("#mbT").textContent=m?"Editar motoboy":"Cadastrar motoboy"; $("#mbNome").value=m?m.nome:""; $("#mbTel").value=m?fmtTel(m.tel):""; $("#mbErr").textContent=""; $("#mbDel").style.display=m?"":"none"; desenhaMb(); $("#mMb").classList.add("on"); }
@@ -1595,7 +1635,7 @@ $("#mbSalva").onclick=()=>{ const nome=$("#mbNome").value.trim(), er=t=>{ $("#mb
   if(!nome) return er("Digite o nome do motoboy."); if(d.length<10||d.length>11) return er("Digite o WhatsApp com DDD. Ex.: 92 9 9999-9999");
   const l=motos(); if(l.some(m=>m.id!==MB.id&&nk(m.nome)===nk(nome))) return er("Já existe um motoboy com esse nome. Coloque o sobrenome para não misturar as carteiras.");
   const v=l.find(m=>m.id===MB.id); if(v) Object.assign(v,{nome,tel:d,foto:MB.foto}); else l.push({id:"m"+Date.now().toString(36),nome,tel:d,foto:MB.foto});
-  try{ localStorage.setItem(MK,JSON.stringify(l)); }catch(e){ return er("A memória deste navegador está cheia. Salve sem a foto."); }
+  try{ localStorage.setItem(MK,JSON.stringify(l)); }catch(e){ return er("A memória deste navegador está cheia. Salve sem a foto."); } window.sincMotos&&sincMotos();
   fechaM("mMb"); toastS(`${nome} salvo`); if(MZ&&$("#mMoto").classList.contains("on")) desenhaMM(); if(VIEW==="moto") desenhaMoto(); };
 $("#mbDel").onclick=()=>{ const m=motos().find(x=>x.id===MB.id); if(!m||!confirm(`Excluir ${m.nome} do cadastro? As entregas que ele já fez continuam salvas nos pedidos.`)) return; salvaMotos(motos().filter(x=>x.id!==m.id)); fechaM("mMb"); MCART=null; desenhaMoto(); };
 $("#mNovo").onclick=()=>abreMb(); $("#mmNovo").onclick=()=>abreMb(); $("#bMoto").onclick=()=>{ MCART=null; mostra("moto"); };
@@ -1657,5 +1697,6 @@ desenhaImp(); desenhaAuto(); if($("#app").style.display==="block") mostra("pedid
 </script>
 <script src="cobranca.js?v=1"></script>
 <script src="integracoes.js?v=1"></script>
+<script src="comprovante.js?v=1"></script><script src="robo.js?v=1"></script><script src="zap.js?v=1"></script><script src="conversas.js?v=1"></script>
 </body>
 </html>

@@ -441,7 +441,7 @@ const DB = (() => {
   else { DB.ouvirLoja=cb=>{ cb({}); return ()=>{}; }; DB.salvarAberto=async()=>{ throw new Error("offline"); }; } })();
 
 </script>
-<script src="gestao.js"></script>
+<script src="gestao.js?v=1229"></script>
 
 <script>
 /* ===== PLANILHA: cole entre as aspas o ID da planilha (trecho do link entre /d/ e /edit). Vazio = sempre "Disponível". ===== */
@@ -616,7 +616,7 @@ function embers(cv,n,full){ if(REDUZ) return; const c=cv.getContext("2d"); let W
 embers($("#embers"),26,false);
 const intro=$("#intro"); let gone=false;
 function enter(){ if(gone) return; gone=true; intro.classList.add("out"); setTimeout(()=>intro.remove(),1000); }
-if(REDUZ||sessionStorage.getItem("dmae_intro")) { intro.remove(); gone=true; } else { try{sessionStorage.setItem("dmae_intro","1")}catch(e){} setTimeout(enter,3200); intro.onclick=enter; }
+if(REDUZ||sessionStorage.getItem("dmae_intro")||/[?&](base=1|pedido=)/.test(location.search)) { intro.remove(); gone=true; } else { try{sessionStorage.setItem("dmae_intro","1")}catch(e){} setTimeout(enter,3200); intro.onclick=enter; }
 
 /* ======================= detalhe ======================= */
 let CUR=null,SEL={},Q=1;
@@ -692,6 +692,7 @@ function pagTela(){ const ok=v=>PAGS.includes(v); $$("#pag .ck").forEach(b=>b.st
   const k=$("#pixK"); if(k){ k.textContent=PIX.mostra||PIX.chave; $("#pixTp").textContent=" ("+(PIX_TIPOS[PIX.tipo]||"chave")+")"; $("#pixN").textContent=[PIX.nome,PIX.banco].filter(Boolean).join(" · "); } }
 async function copiarPix(){ let ok=false; try{ await navigator.clipboard.writeText(PIX.chave); ok=true; }catch(_){ const i=document.createElement("textarea"); i.value=PIX.chave; i.setAttribute("readonly",""); i.style.position="fixed"; i.style.opacity="0"; document.body.appendChild(i); i.select(); try{ ok=document.execCommand("copy"); }catch(__){} i.remove(); } const m=$("#pixMsg"); if(m){ m.hidden=false; m.textContent=ok?"✅ Chave Pix copiada! É só colar no app do seu banco.":"Toque e segure na chave acima para copiar."; } const b=$("#pixCp"); if(b&&ok){ b.textContent="✅ Chave copiada!"; b.classList.add("on"); clearTimeout(copiarPix.t); copiarPix.t=setTimeout(()=>{ b.textContent="📋 Copiar chave Pix"; b.classList.remove("on"); },2500); } return ok; }
 let MODO=lsG("dmae2_modo")||"entrega",PAG=lsG("dmae2_pag")||"",EDITP=null,EDIT=false,GEO=null,PF=lsG("dmae2_perfil")||{};
+{ const z=new URLSearchParams(location.hash.slice(1)), t=(z.get("z")||"").replace(/\D/g,""), n=(z.get("n")||"").slice(0,40); if(t&&!PF.tel) PF.tel=fmtTel(t.length>11?t:"55"+t); if(n&&!PF.nome) PF.nome=n; }   /* link enviado pelo robô: já traz o nome e o número de quem chamou */
 /* ---- 🍽️ pedido pela mesa (QR Code da mesa abre index.html?mesa=5) ---- */
 const MESA=(()=>{ const s=String(new URLSearchParams(location.search).get("mesa")||"").trim().replace(/^mesa\s*/i,""); return /^\d{1,3}$/.test(s)?String(+s):""; })();
 if(MESA) MODO="mesa"; else if(MODO==="mesa") MODO="entrega";
@@ -861,7 +862,10 @@ async function salvaEdicao(){ if(ENVIANDO||!EDITP) return; const E=EDITP, x=E.x,
     ENVIANDO=false; b.disabled=false; fimEdicao(); TRKSEL=E.id; desenhaTrk(); show("#trk"); lsS("dmae_abrir",E.id);
     aviso("✏️ Alteração enviada! Abrindo o WhatsApp…"); setTimeout(()=>{ location.href=wa(msg); },1200); }
   catch(e){ ENVIANDO=false; b.disabled=false; fimEdicao(); hide(); location.href=wa(msg+"\n⚠️ Alteração enviada só pelo WhatsApp (o sistema estava sem conexão)."); } }
-MEUS=meusLer(); meusSalva(); MEUS.forEach(vigia);
+MEUS=meusLer();
+/* link do aviso do WhatsApp (?pedido=…): guarda o pedido neste aparelho e já abre o status dele */
+{ const pq=new URLSearchParams(location.search).get("pedido"); if(pq&&/^[\w-]{6,40}$/.test(pq)){ if(!MEUS.some(m=>m.id===pq)) MEUS.push({id:pq,num:"",t:Date.now()}); lsS("dmae_abrir",pq); try{ history.replaceState(null,"",location.pathname); }catch(e){} } }
+meusSalva(); MEUS.forEach(vigia);
 (()=>{ const ab=lsG("dmae_abrir"); lsS("dmae_abrir",null); if(ab&&MEUS.some(m=>m.id===ab)){ TRKSEL=ab; show("#trk"); } desenhaTrk(); })();
 /* ---- aberto/fechado e itens esgotados (controlados pelo painel) ---- */
 DB.ouvirLoja(o=>{ const f=o.aberto===false; if(f!==FECHADO_P){ const era=FECHADO_P; FECHADO_P=f; setStatus(...ST_PLAN); if(CUR&&$("#det").classList.contains("show")) (CUR.k==="p"?drawP():drawS()); if(era&&!f) aviso("🟢 Abrimos! Já pode enviar o seu pedido"); } });

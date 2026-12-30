@@ -510,6 +510,10 @@ async function salvaLoja() {
 /* usados pelo botão WhatsApp e pelo resumo do dia */
 EDICOES.zapLoja = () => ((M && M.config) || {}).whatsapp || "";
 EDICOES.salvaZap = async z => { if (naoPronto()) return false; const m = clone(M); m.config = { ...(m.config || {}), whatsapp: z }; return salvaMenu(m, "WhatsApp da loja salvo"); };
+/* robô do WhatsApp (zap.js) e mensagens automáticas (tela WhatsApp) */
+EDICOES.menu = () => M;
+EDICOES.zapCfg = () => ((M && M.config) || {}).zap || {};
+EDICOES.salvaZapCfg = async (z, msg) => { if (naoPronto()) return false; const m = clone(M); m.config = { ...(m.config || {}), zap: { ...((m.config || {}).zap || {}), ...z } }; return salvaMenu(m, msg); };
 EDICOES.fotoDe = n => { const s = semAc(n), p = M && ((M.pratos || []).find(x => semAc(x.n) === s) || (M.pratos || []).find(x => s.startsWith(semAc(x.n)))); return p ? fotoSrc(p.img) : ""; };
 /* ---------- promoções do dia: um prato que já está no cardápio, com preço de promoção ---------- */
 let PF2 = null;
