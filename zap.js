@@ -18,10 +18,26 @@ const PIX_PADRAO = { tipo: "celular", chave: "(92) 99227-0395", nome: "Moranil S
 const linkCardapio = () => demo ? new URL("index.html", location.href).href.split("#")[0] : "https://meucardapiodigital.github.io/comercialdmae/";
 
 /* ---------- demonstração ---------- */
-const ler = () => { try { return JSON.parse(localStorage.getItem(K) || "{}"); } catch (e) { return {}; } };
+/* se o navegador recusar a gravação, RESERVA guarda as conversas até a página ser recarregada: o robô não esquece o pedido no meio */
+let RESERVA = null;
+/* todo dia às 6h (hora de Manaus, UTC-4) as conversas são apagadas e o robô começa do zero, junto com a virada do dia no painel. Os pedidos ficam no Firebase */
+const virada = () => { const h6 = 10 * 36e5; return Math.floor((Date.now() - h6) / 864e5) * 864e5 + h6; };
+const ler = () => { let o = {}; try { o = JSON.parse(RESERVA || localStorage.getItem(K) || "{}") || {}; } catch (e) {} if (!qr) return o; const d = virada(); return Object.fromEntries(Object.entries(o).filter(([, v]) => v && v.em >= d)); };
 const subs = new Set(); let bc = null; try { bc = new BroadcastChannel(K); bc.onmessage = () => avisa(); } catch (e) {}
 const avisa = () => subs.forEach(f => f()); addEventListener("storage", e => { if (e.key === K) avisa(); });
-const gravaD = o => { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) {} bc && bc.postMessage(1); avisa(); };
+/* O navegador guarda uns 5 MB. Ficam as conversas de hoje e só as fotos mais novas (o comprovante de cada pedido já vai junto com o pedido). */
+const MAXCONV = 300, MAXFOTOS = 1500000;
+function enxuga(o, maxConv, maxFotos) {
+  const r = Object.fromEntries(Object.entries(o).sort((a, b) => b[1].em - a[1].em).slice(0, maxConv)); let soma = 0;
+  Object.values(r).flatMap(v => (v.msgs || []).filter(m => m.img)).sort((a, b) => b.em - a.em).forEach((m, i) => { soma += m.img.length; if (i && soma > maxFotos) { delete m.img; m.t += " (antiga, veja no celular da loja)"; } });
+  return r; }
+function gravaD(o) {
+  let ok = false; for (const [c, f] of [[MAXCONV, MAXFOTOS], [100, 400000], [40, 0]]) { try { localStorage.setItem(K, JSON.stringify(enxuga(o, c, f))); ok = true; break; } catch (e) {} }
+  RESERVA = ok ? null : JSON.stringify(enxuga(o, MAXCONV, MAXFOTOS)); semEspaco(!ok); bc && bc.postMessage(1); avisa(); }
+function semEspaco(sim) { let e = document.getElementById("zMem"); if (!sim) { if (e) e.remove(); return; } if (e) return; console.warn("conversas: navegador sem espaço");
+  e = document.createElement("div"); e.id = "zMem"; e.setAttribute("role", "alert"); e.style.cssText = "position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:90;max-width:92vw;padding:11px 18px;border-radius:12px;background:#c40000;color:#fff;font-weight:700;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.35)";
+  e.textContent = "A memória deste navegador está cheia. Os pedidos continuam chegando, mas avise a Lima Tech e não recarregue a página."; document.body.appendChild(e); }
+if (qr) { let dia = virada(); gravaD(ler()); setInterval(() => { if (virada() !== dia) { dia = virada(); gravaD(ler()); } }, 30000); }   /* limpa ao abrir o painel e às 6h, mesmo com ele aberto a noite toda */
 const J = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
 /* cardápio em uso no painel (gestao.js), com as partes. Aqui a entrega é por bairro e condomínio (sem mapa) */
 const menuAgora = () => { const m = window.EDICOES && EDICOES.menu && EDICOES.menu(); if (!m) throw new Error("O cardápio ainda está carregando. Tente de novo em alguns segundos."); const c = m.config || {}; return { ...m, secoes: ROBO.SECOES, area: null, config: { ...c, pix: c.pix || PIX_PADRAO, taxaDebito: c.taxaDebito ?? 2, taxaCredito: c.taxaCredito ?? 5 } }; };
